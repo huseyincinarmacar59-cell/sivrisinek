@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>Sivrisinek</title><link rel="icon" href="logo/ikon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="logo/ikon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#12151d">
-<meta name="claude:search" content="Sivrisinek: birinci şahıs 3D sivrisinek oyunu. Gece sokağında ev ev gezip kan toplanır; tokattan, terlikten, raketten ve ilaçtan kaçılır, kanla gelişilir, sürü kurulur, yeni mahalle açılır. Gerçekçi gece görünümü, PC, telefon ve tablette çalışır. First-person mosquito simulator game.">
+<meta name="claude:search" content="Sivrisinek: birinci şahıs 3D sivrisinek oyunu, bölümlü hikaye. Gece sokağında ev ev gezip damar bulunur ve kan toplanır; tokattan, terlikten, raketten ve ilaçtan kaçılır, görev yapılır, sürü kurulur, sabah gazetesine çıkılır. PC, telefon ve tablette çalışır. First-person mosquito simulator game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 :root{color-scheme:dark;--ink:#f4efe6;--kan:#d3202c;--cam:rgba(18,20,26,.52);--kenar:rgba(255,255,255,.14)}
@@ -13,22 +13,24 @@ button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #fff;o
 button.ana{background:var(--kan);color:#fff}
 [hidden]{display:none!important}
 </style></head><body>
+<style>#oy{position:fixed;inset:0;width:100%;height:100%;z-index:50;background:#0a0b10;transition:opacity .3s ease-out;touch-action:none}</style>
+<script src="js/oyala.js?v=5"></script><script>oyala.basla()</script>
 <canvas id="c" tabindex="0" aria-label="Oyun ekranı"></canvas>
 <style>
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,rgba(5,6,10,.72),rgba(5,6,10,.12) 48%,transparent 62%)}
 #menu h1{font-size:clamp(46px,10vw,112px);line-height:.95;letter-spacing:-.045em;font-weight:800}#menu h1 img{display:block;width:min(430px,82vw);height:auto;margin:0 0 -8px -4px}
 #menu p{max-width:34ch;font-size:clamp(16px,2vw,20px);color:#dcd6cb}
 #menu .sat{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#menu .ana{min-height:56px;font-size:19px;padding:0 34px}
-#yuk{height:4px;width:min(320px,80vw);background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}#yuk i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
 #tus{font-size:14px;color:#bdb7ac;max-width:62ch}
 </style>
-<section id="menu"><h1><img src="logo/logo.svg" alt="Sivrisinek"></h1><p>Gece başladı, sokak uyuyor, sen açsın. Kon, em, tokat gelmeden kaç.</p>
-<div id="yuk"><i></i></div><div class="sat"><button class="ana" id="basla" disabled>Yükleniyor</button><button id="ayarA">Ayarlar</button></div><div id="tus"></div></section>
+<section id="menu" hidden><h1><img src="logo/logo.svg" alt="Sivrisinek"></h1><p>Gece başladı, sokak uyuyor, sen açsın. Kon, em, tokat gelmeden kaç.</p>
+<div class="sat"><button class="ana" id="basla" disabled>Uç</button><button id="ayarA">Ayarlar</button></div><div id="tus"></div></section>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;transition:opacity .3s}
 #sol{position:absolute;left:14px;top:14px;padding:12px 16px;display:flex;gap:14px;align-items:center}
 #tup{width:22px;height:64px;border:2px solid rgba(255,255,255,.65);border-top:0;border-radius:3px 3px 12px 12px;overflow:hidden;position:relative}#tup i{position:absolute;inset:auto 0 0 0;height:0;background:linear-gradient(90deg,#8d0f18,#e0303b 45%,#8d0f18)}
 #sol b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}#sol small{font-size:13px;color:#cfc9be;display:block}
+#car{font-style:normal;font-size:15px;color:#ffb03a;margin-left:4px}
 #can{height:5px;width:104px;margin-top:7px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}#can i{display:block;height:100%;width:100%;background:#8fdc6a}
 #sag{position:absolute;right:14px;top:14px;display:flex;gap:8px;pointer-events:auto}#sag button{min-height:44px;padding:0 15px;font-size:14px;background:var(--cam);border:1px solid var(--kenar)}
 #nisan{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%)}#nisan circle{fill:none;stroke-width:2.5}
@@ -44,8 +46,8 @@ body.dok #ipucu{bottom:240px;font-size:15px}body.dok #sag button{min-width:44px}
 </style>
 <div id="hud" hidden>
 <div id="isr"></div>
-<div id="sol" class="cam"><div id="tup"><i></i></div><div><b id="kanY">0</b><small id="kanA">karnındaki kan</small><div id="can" title="Can"><i></i></div></div></div>
-<div id="sag"><button id="sesB">Ses açık</button><button id="durB">Durdur</button></div>
+<div id="sol" class="cam"><div id="tup"><i></i></div><div><b><span id="kanY">0</span> <em id="car" hidden></em></b><small id="kanA">karnındaki kan</small><div id="can" title="Can"><i></i></div></div></div>
+<div id="sag"><button id="durB">Durdur</button></div>
 <svg id="nisan" viewBox="0 0 64 64"><circle cx="32" cy="32" r="2" style="fill:#fff" stroke="none"/><circle cx="32" cy="32" r="22" stroke="rgba(255,255,255,.18)"/><circle id="alr" cx="32" cy="32" r="22" stroke="#ffb03a" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 32 32)" stroke-linecap="round"/></svg>
 <div id="kac">KAÇ</div><div id="laf"></div><div id="ipucu" class="cam" style="opacity:0"></div>
 <div id="dok" hidden><div id="cubuk" class="cam"><i></i></div><div id="dug"><button id="bHiz">Hızlan</button><button id="bYuk">Yüksel</button><button id="bUc">Uç</button><button id="bKon">Kon</button></div></div>
@@ -53,20 +55,32 @@ body.dok #ipucu{bottom:240px;font-size:15px}body.dok #sag button{min-width:44px}
 <style>
 #hud .cam,#sag button,#dug button{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(16,18,24,.62)}
 .pan{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,5,9,.5);padding:14px;overflow:auto;touch-action:pan-y}.pan>div{width:min(560px,100%);padding:22px;border-radius:26px;background:rgba(22,24,31,.82)}
-.pan h2{font-size:30px;letter-spacing:-.02em;line-height:1.1}.pan p{color:#cfc9be;margin:6px 0 14px}.pan .alt{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.pan .alt button{flex:1 1 150px}
+.pan h2{font-size:30px;letter-spacing:-.02em;line-height:1.1}.pan p{color:#cfc9be;margin:6px 0 12px}.pan .alt{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.pan .alt button{flex:1 1 150px}
 .sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}.sr b{font-size:17px}.sr small{display:block;font-size:14px;color:#bdb7ac}.sr button{min-width:112px;font-variant-numeric:tabular-nums}
 .sec{display:flex;gap:6px}.sec button{min-width:0;padding:0 13px;font-size:14px}.sec button[aria-pressed=true]{background:var(--ink);color:#111}input[type=range]{width:150px;height:44px;accent-color:var(--kan)}
 #kay{font-size:13px;color:#a9a398;margin-top:14px}#kay a{color:#d9d3c8}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(prefers-reduced-transparency:reduce){.cam,.pan>div{background:#14161c;backdrop-filter:none}}
 </style>
-<style>#gec{position:fixed;inset:0;display:grid;place-items:center;background:#0a0c12;font-size:clamp(24px,5vw,40px);font-weight:700;letter-spacing:-.02em}</style><div id="gec" role="status" hidden></div>
-<section class="pan" id="yuva" hidden><div class="cam"><h2>Yuva</h2><p id="yuvaP"></p><div id="yuvaL"></div><div class="alt"><button class="ana" id="yuvaK">Avlanmaya çık</button></div></div></section>
+
+<section class="pan" id="yuva" hidden><div class="cam"><h2>Yuva</h2><p id="yuvaP"></p><div class="sec" id="sekme"><button data-s="gelistir">Geliştir</button><button data-s="gorev">Görevler</button><button data-s="defter">Defter</button></div><div id="yuvaL"></div><div class="alt"><button class="ana" id="yuvaK">Avlanmaya çık</button><button id="yuvaS">Geceyi bitir</button></div></div></section>
+<style>
+#sekme{margin-bottom:6px}#sekme button{flex:1;min-height:44px}#yuvaL{max-height:min(calc(100vh - 262px),400px);overflow:auto;touch-action:pan-y}#yuvaL h3{font-size:17px;margin:14px 0 6px}
+.gor{list-style:none;padding:0}.gor li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(128,128,128,.28)}.gor li:first-child{border:0}.gor .ok{opacity:.55;text-decoration:line-through}
+.sart{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:8px 0 14px}.sart div{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:5px}.sart i{grid-column:1/-1;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--kan) calc(var(--n)*100%),rgba(255,255,255,.18) 0)}.sart .ok{color:#8fdc6a}#yuvaL>.ana{width:100%}
+.kisi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.1)}.kisi small{grid-column:1/-1;font-size:14px;color:#bdb7ac}
+#gazete{background:rgba(4,5,9,.66)}#gazete>article{width:min(600px,100%);background:#ece4d2 radial-gradient(circle at 30% 10%,#f5efe0,transparent 60%);color:#1d1a16;padding:clamp(16px,4vw,30px);border-radius:4px;box-shadow:0 24px 70px #000a;transform:rotate(-.6deg);font-family:Georgia,"Times New Roman",serif}
+#gazete header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double #1d1a16;padding-bottom:6px;gap:12px}#gazete header b{font-size:clamp(20px,4.4vw,28px);letter-spacing:-.02em}#gazete header span{font-size:13px;text-align:right}
+#gzB{font-size:clamp(27px,6vw,42px);line-height:1.04;letter-spacing:-.025em;margin:12px 0;text-wrap:balance}#gzF canvas{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.25) sepia(.25)}#gzA{color:#2c2822;margin:10px 0 2px}#gzD{color:#8d1119;font-weight:700;margin:2px 0 8px}#gzG{font-size:16px;margin-top:10px}#gzG:empty,#gzD:empty{display:none}#gzG .gor li{padding:6px 0}#gzK{width:100%;margin-top:14px;font-family:-apple-system,system-ui,sans-serif}
+@media(max-height:560px){#gzF canvas{max-height:34vh;object-fit:cover}}
+</style>
+<section class="pan" id="gazete" hidden><article><header><b>Sokak Postası</b><span id="gzU"></span></header><h2 id="gzB"></h2><div id="gzF"></div><p id="gzA"></p><p id="gzD"></p><div id="gzG"></div><button class="ana" id="gzK"></button></article></section>
 <section class="pan" id="olum" hidden><div class="cam"><h2 id="olB"></h2><p id="olP"></p><div class="alt"><button class="ana" id="olK">Devam et</button></div></div></section>
 <section class="pan" id="ayar" hidden><div class="cam"><h2 id="ayB">Ayarlar</h2>
 <div class="sr"><div><b>Kalite</b><small>Otomatik, akıcılığa göre kendisi ayarlar</small></div><div class="sec" id="kalite"><button data-k="oto">Oto</button><button data-k="yuksek">Yüksek</button><button data-k="dusuk">Düşük</button></div></div>
+<div class="sr"><div><b>Ses</b></div><button id="sesB">Açık</button></div>
 <div class="sr"><label for="has"><b>Bakış hassasiyeti</b></label><input id="has" type="range" min=".3" max="2.2" step=".05"></div>
 <div class="alt"><button class="ana" id="ayK">Oyuna dön</button><button id="sifir">İlerlemeyi sıfırla</button></div>
-<div id="kay">Modeller: Microsoft Rocketbox (MIT), Babylon.js, three.js. Khronos glTF Assets (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, küçültülüp düzenlendi): sivrisinek (Loïc Norgeot, Geoffrey Marchal, Sketchfab), koltuk, sandalye, lamba (Wayfair), diğer eşyalar ve araba (Eric Chadwick ve ekibi, Darmstadt Graphics Group). Asfalt: Poly Haven (CC0). Sesler: freesound.org, CC0 (jamesrodavidson, therabidfrog, rayjensen, Erik Pritzens, timgormly, kyles, life_interconnected, Mydo1, AlaskaRobotics). Yazı tipi: Outfit (OFL).</div></div></section>
+<div id="kay">Modeller: Microsoft Rocketbox (MIT), Babylon.js, three.js. Khronos glTF Assets (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, küçültülüp düzenlendi): sivrisinek (Loïc Norgeot, Geoffrey Marchal, Sketchfab), koltuk, sandalye, lamba (Wayfair), diğer eşyalar ve araba (Eric Chadwick ve ekibi, Darmstadt Graphics Group). Asfalt: Poly Haven (CC0). Sesler: freesound.org, CC0 (jamesrodavidson, therabidfrog, rayjensen, Erik Pritzens, timgormly, kyles, life_interconnected, Mydo1, AlaskaRobotics, keithpeter). Yazı tipi: Outfit (OFL).</div></div></section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/oyun.js?v=4"></script>
+<script type="module" src="js/oyun.js?v=5"></script>
 </body></html>

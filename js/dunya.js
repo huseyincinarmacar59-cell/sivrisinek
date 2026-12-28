@@ -3,19 +3,20 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {yama, Yansima} from './efekt.js?v=4';
+import {yama, Yansima} from './efekt.js?v=5';
 
 // GLTFLoader dokuları <img> ile açsın diye (sandbox'ta blob fetch kapalı olabilir)
 try { window.createImageBitmap = undefined; } catch {}
+const HAFIF = new Set(['agac', 'sinek', 'sandalye', 'kanepe', 'bitki']), HDOKU = new Set(['asfalt', 'asfalt_n', 'cim', 'hali', 'parke', 'parke_n', 'tugla', 'tugla_n']); // telefon için hafif kopyalar
 const GL = new GLTFLoader(), TL = new T.TextureLoader(), onbellek = new Map();
-export const model = ad => { if (!onbellek.has(ad)) onbellek.set(ad, GL.loadAsync(`assets/${ad}.glb`)); return onbellek.get(ad).then(kucult); };
+export const model = ad => { if (!onbellek.has(ad)) onbellek.set(ad, GL.loadAsync(`assets/${Q.dusuk && (/^insan/.test(ad) || HAFIF.has(ad)) ? 'h/' : ''}${ad}.glb`)); return onbellek.get(ad); };
 export const nefes = () => new Promise(f => setTimeout(f, 0));
 const PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z);
 export const Q = {dusuk: false, aniso: 8};
 const texs = new Map();
 export function doku(ad, olcek = 1, renk = true, uz = 'webp') {
   const k = ad + olcek; if (texs.has(k)) return texs.get(k);
-  const t = TL.load(`assets/tex/${ad}.${uz}`); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.setScalar(1 / olcek); t.anisotropy = Q.aniso; if (renk) t.colorSpace = T.SRGBColorSpace; texs.set(k, t); return t;
+  const t = TL.load(`assets/${Q.dusuk && HDOKU.has(ad) ? 'h/' : ''}tex/${ad}.${uz}`); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.setScalar(1 / olcek); t.anisotropy = Q.aniso; if (renk) t.colorSpace = T.SRGBColorSpace; texs.set(k, t); return t;
 }
 export const rasgele = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const std = o => new T.MeshStandardMaterial(o);
@@ -40,7 +41,9 @@ export class Insaat {
   engel(x0, y0, z0, x1, y1, z1) { this.kutular.push([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)]); }
   kati(mat, g, x, y, z, rx, ry, rz) { const a = this.ekle(mat, g, x, y, z, rx, ry, rz); a.computeBoundingBox(); const b = a.boundingBox; this.engel(b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z); return a; }
   async yavasBitir(grup) { const h = [...this.m]; for (const c of h) { this.m = new Map([c]); this.bitir(grup); await nefes(); } }
-  bitir(grup, golge = true) { for (const [mat, l] of this.m) { const g = l.length > 1 ? mergeGeometries(l) : l[0]; const e = new T.Mesh(g, mat); const say = mat.transparent; e.castShadow = golge && !say && !mat.userData.golgesiz; e.receiveShadow = !say; grup.add(e); } this.m.clear(); return grup; }
+  bitir(grup, golge = true, hucre = 0) { // hucre: sokak parçalara bölünür, bakmadığın parça çizilmez
+    const gr = []; for (const [mat, l] of this.m) { if (!hucre) { gr.push([mat, l]); continue; } const h = new Map(); for (const g of l) { g.computeBoundingBox(); const b = g.boundingBox, k = b.max.x - b.min.x > hucre * 2 ? 'x' : Math.round((b.min.x + b.max.x) / 2 / hucre) + (b.min.z > 14 ? 'k' : ''); h.has(k) ? h.get(k).push(g) : h.set(k, [g]); } for (const v of h.values()) gr.push([mat, v]); }
+    for (const [mat, l] of gr) { const g = l.length > 1 ? mergeGeometries(l) : l[0]; const e = new T.Mesh(g, mat); const say = mat.transparent; e.castShadow = golge && !say && !mat.userData.golgesiz; e.receiveShadow = !say; grup.add(e); } this.m.clear(); return grup; }
 }
 function lekeMat() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.55, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}); }
 let LEKE; const leke = (B, x, y, z, w, d) => B.ekle(LEKE ??= lekeMat(), new T.PlaneGeometry(w * 1.35, d * 1.35), x, y, z, -PI / 2);
@@ -75,8 +78,6 @@ const HX = 4, HZ = 3.5, H = 2.75, KAL = .24;
 const PEN = [-2.6, -.6, .85, 2.15], KAP = [1.35, 2.35, 0, 2.12];
 const BOYA = [0xd9c39a, 0xb9c7c4, 0xd7a88c, 0xc9cbb0, 0xd8d3c8, 0xc2b1c4], ICBOYA = {salon: 0xe6d6b4, yatak: 0xb7c3cf, mutfak: 0xe7e0cc};
 
-/* Telefonda büyük dokuları yarıya indirir, hafıza dolmasın */
-function kucult(g) { if (!Q.dusuk || g.kucuk) return g; g.kucuk = 1; const b = new Set(); g.scene.traverse(m => m.isMesh && [].concat(m.material).forEach(q => { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) { const t = q[k]; if (!t || b.has(t)) continue; b.add(t); const i = t.image; if (i?.width > 1024) { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(i, 0, 0, 1024, 1024); t.image = c; t.source.needsUpdate = true; t.needsUpdate = true; } } })); return g; }
 export class Ev {
   constructor(tema, x, seviye, rnd) {
     Object.assign(this, {tema, x, seviye, rnd, ic: null, yukleniyor: false, tehlikeler: [], kutular: [], kapiAci: 0, isikAcik: tema != 'yatak'});
@@ -248,7 +249,7 @@ export function sokakKur(sahne, evler, rnd, zaman) {
   const yx = 0 * 1, yz = 6.95; B.ekle(K.plastik, torna([[0, .01], [.13, .01], [.17, .3], [.185, .3], [.185, .315], [.16, .312], [.12, .025], [0, .025]]), yx + 7.9, .12, yz); B.ekle(K.su, new T.CircleGeometry(.162, 30), yx + 7.9, .38, yz, -PI / 2); B.ekle(K.metal, boru([[7.72, .42, yz], [7.75, .28, yz + .16], [7.9, .2, yz + .21], [8.05, .28, yz + .16], [8.08, .42, yz]], .004)); out.yuva = V(7.9, .52, yz);
   // çöp konteyneri
   B.kati(K.yesil, yk(1.3, .9, .85, .04), -9.6, .65, 7.2); B.ekle(K.demir, yk(1.36, .06, .9, .02), -9.6, 1.13, 7.2, .06);
-  out.kutular = B.kutular; B.bitir(g); sahne.add(g);
+  out.kutular = B.kutular; B.bitir(g, true, 14); sahne.add(g);
   (async () => {
     const a = await model('agac'); const yer = [[-7, 2.6], [7, 1.6], [20.9, 3], [-21, 1], [7.2, -8], [-6, -9]];
     for (const [x, z] of yer) { const lod = new T.LOD(), s = .2 + rnd() * .03; for (const [n, d] of [['LOD1', 0], ['LOD2', 16]]) { const q = new T.Group(); a.scene.traverse(m => { if (m.isMesh && m.name.includes(n)) { const c = m.clone(); c.castShadow = true; c.receiveShadow = true; if (c.material.name == 'leaf') { c.material.color.set(0x9fb38a); c.material.side = 2; c.material.shadowSide = 2; } q.add(c); } }); lod.addLevel(q, d); } lod.position.set(x, .5, z); lod.scale.setScalar(s); lod.rotation.y = rnd() * 6; g.add(lod); }
@@ -259,12 +260,12 @@ export function sokakKur(sahne, evler, rnd, zaman) {
 }
 
 export function gokKur() {
-  const m = new T.ShaderMaterial({side: T.BackSide, depthWrite: false, uniforms: {ay: {value: V(-.45, .55, .62).normalize()}}, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-    fragmentShader: `varying vec3 d;uniform vec3 ay;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
+  const m = new T.ShaderMaterial({side: T.BackSide, depthWrite: false, uniforms: {ay: {value: V(-.45, .55, .62).normalize()}, safak: {value: 0}}, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
+    fragmentShader: `varying vec3 d;uniform vec3 ay;uniform float safak;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
     float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1)),f.x),f.y),f.z);}
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(.062,.055,.07),vec3(.006,.011,.03),pow(y,.45));c+=vec3(.10,.055,.025)*exp(-y*9.);
       vec3 g=floor(v*170.);float s=h(g);c+=step(.9965,s)*smoothstep(.5,.1,length(fract(v*170.)-.5))*vec3(.8,.9,1.)*(s-.9965)*300.*smoothstep(.05,.3,y);
       float m=dot(v,ay);vec3 q=v-ay;float di=smoothstep(.99935,.9995,m);c+=di*vec3(3.,2.9,2.6)*(.55+.45*n(q*90.));c+=vec3(.25,.3,.42)*pow(max(m,0.),220.)*.5+vec3(.05,.065,.1)*pow(max(m,0.),14.);
-      float b=n(v*vec3(3.,7.,3.)+4.)*.6+n(v*vec3(7.,16.,7.))*.4;b=smoothstep(.5,.85,b)*smoothstep(0.,.25,y);c=mix(c,vec3(.03,.036,.055)+vec3(.12,.14,.18)*pow(max(m,0.),6.),b*.75);gl_FragColor=vec4(c,1.);}`});
+      float b=n(v*vec3(3.,7.,3.)+4.)*.6+n(v*vec3(7.,16.,7.))*.4;b=smoothstep(.5,.85,b)*smoothstep(0.,.25,y);c=mix(c,vec3(.03,.036,.055)+vec3(.12,.14,.18)*pow(max(m,0.),6.),b*.75);c=mix(c,mix(vec3(.95,.46,.22),vec3(.12,.2,.42),pow(y,.38))*.62,safak*.85);gl_FragColor=vec4(c,1.);}`});
   const s = new T.Mesh(new T.SphereGeometry(50, 32, 20), m); s.frustumCulled = false; s.renderOrder = -10; return s;
 }

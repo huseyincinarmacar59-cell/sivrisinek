@@ -104,7 +104,7 @@ export class Boru {
     const s = r.getDrawingBufferSize(new T.Vector2());
     this.c = new EffectComposer(r, new T.WebGLRenderTarget(s.x, s.y, {type: T.HalfFloatType, samples: dusuk ? 2 : 4}));
     this.c.addPass(new RenderPass(scene, cam));
-    this.bloom = new UnrealBloomPass(new T.Vector2(s.x / 2, s.y / 2), .42, .65, 1.0); this.c.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new T.Vector2(s.x / (dusuk ? 4 : 2), s.y / (dusuk ? 4 : 2)), .42, .65, 1.0); this.c.addPass(this.bloom);
     this.son = new ShaderPass(SON); this.c.addPass(this.son); this.u = this.son.uniforms;
   }
   boyut(w, h, pr) { this.c.setPixelRatio(pr); this.c.setSize(w, h); this.u.oran.value = w / h; }

@@ -2,7 +2,9 @@
 
 # Sivrisinek
 
-Birinci şahıs 3D sivrisinek oyunu. Ev ev gez, damarı bul, kanı em, tokattan kaç.
+Birinci şahıs 3D sivrisinek oyunu. Mahalle ilaçlandı, geriye bir sen kaldın. Ev ev gez, damarı bul, kanı em, tokattan kaç, sabah gazetesine çık.
+
+Şu an ilk üç bölüm var: Son sinek, Söylenti, Efsane.
 
 Oyna: https://huseyincinarmacar59-cell.github.io/sivrisinek/
 
@@ -28,6 +30,9 @@ Kurulum yok. Klasörde `python -m http.server` çalıştır, tarayıcıda `http:
 - `js/insan.js` insanların davranışı, tokat, raket, terlik, sprey
 - `js/efekt.js` yansıma, bloom, renk ayarı, deri ve damar çizimi
 - `js/ses.js` sesler
+- `js/hikaye.js` bölümler, mahalleli, görevler, gazete metinleri
+- `js/oyala.js` yüklenirken oynanan küçük sinek
+- `assets/h/` telefon için hafif modeller
 
 ## Kullanılan hazır içerik
 
@@ -35,5 +40,5 @@ Kurulum yok. Klasörde `python -m http.server` çalıştır, tarayıcıda `http:
 - Sivrisinek, koltuk, sandalye, lamba, vazo, fincan, puf, bitki, araba: Khronos glTF Sample Assets, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Sivrisinek: Loïc Norgeot, Geoffrey Marchal, Sketchfab. Mobilyalar: Wayfair. Araba ve diğerleri: Eric Chadwick, Darmstadt Graphics Group. Küçültüldü ve düzenlendi.
 - Ağaç: Babylon.js Assets, CC BY 4.0
 - Bazı dokular ve oyun motoru: three.js, MIT. Asfalt: Poly Haven, CC0
-- Sesler: freesound.org kayıtları, CC0 (jamesrodavidson, therabidfrog, rayjensen, Erik Pritzens, timgormly, kyles, life_interconnected, Mydo1, AlaskaRobotics)
+- Sesler: freesound.org kayıtları, CC0 (jamesrodavidson, therabidfrog, rayjensen, Erik Pritzens, timgormly, kyles, life_interconnected, Mydo1, AlaskaRobotics, keithpeter)
 - Logo yazı tipi: Outfit, OFL

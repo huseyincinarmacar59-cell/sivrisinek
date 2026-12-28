@@ -3,7 +3,7 @@ let A, ana, N, ACIK = true; const B = {}, D = {};
 const g = (v, to = ana) => { const n = A.createGain(); n.gain.value = v; n.connect(to); return n; };
 const f = (t, fr, q, to) => { const n = A.createBiquadFilter(); n.type = t; n.frequency.value = fr; n.Q.value = q; n.connect(to); return n; };
 const dongu = (b, to, rate = 1) => { const s = A.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = rate; s.connect(to); s.start(0, Math.random() * b.duration); return s; };
-const TEK = ['tokat1', 'tokat2', 'tokat3', 'yudum1', 'gicirti', 'adim1', 'adim2', 'adim3'], DON = ['vizilti', 'cirgir', 'horlama', 'saat', 'tv'];
+const TEK = ['tokat1', 'tokat2', 'tokat3', 'yudum1', 'gicirti', 'adim1', 'adim2', 'adim3', 'horoz'], DON = ['vizilti', 'cirgir', 'horlama', 'saat', 'tv'];
 const ham = Object.fromEntries([...TEK.map(a => [a, 'mp3']), ...DON.map(a => [a, 'wav'])].map(([a, u]) => [a, fetch(`assets/ses/${a}.${u}`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]));
 const cal = (ad, v = .5, rate = 1, fr = 0) => { if (!A || !B[ad]) return; const s = A.createBufferSource(); s.buffer = B[ad]; s.playbackRate.value = rate; s.connect(fr ? f('lowpass', fr, .4, g(v)) : g(v)); s.start(); };
 const r = (a, b) => a + Math.random() * (b - a);
@@ -27,5 +27,5 @@ export const ses = {
   vur(v = .5, fr = 900, sure = .14, tip = 'lowpass') { if (!A) return; const t = A.currentTime, k = g(0), s = A.createBufferSource(); s.buffer = N; s.connect(f(tip, fr, .5, k)); k.gain.setValueAtTime(.0001, t); k.gain.exponentialRampToValueAtTime(v, t + Math.min(.04, sure * .3)); k.gain.exponentialRampToValueAtTime(.001, t + sure); s.start(t, Math.random()); s.stop(t + sure); },
   ton(a, b, sure, v = .1) { if (!A) return; const t = A.currentTime, k = g(0), o = A.createOscillator(); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + sure); k.gain.setValueAtTime(.0001, t); k.gain.exponentialRampToValueAtTime(v, t + .015); k.gain.exponentialRampToValueAtTime(.001, t + sure); o.connect(k); o.start(); o.stop(t + sure); },
   tokat() { cal('tokat' + (1 + Math.floor(Math.random() * 3)), .95, r(.82, 1)); }, savur() { this.vur(.16, r(420, 620), .32, 'bandpass'); }, dus() { cal('adim1', .8, .8); }, adim() { cal('adim' + (1 + Math.floor(Math.random() * 3)), .5, r(.9, 1.05)); },
-  carp() { for (let i = 0; i < 4; i++) setTimeout(() => this.vur(.4, 3800, .05, 'highpass'), i * r(28, 48)); }, em() { cal('yudum1', .22, r(1.7, 2.1), 2600); }, sis() { this.vur(.2, 4200, .7, 'highpass'); }, tik() { this.vur(.12, 1800, .04, 'bandpass'); }, iyi() { this.ton(520, 540, .3, .07); setTimeout(() => this.ton(780, 800, .4, .06), 90); }, gicirti() { cal('gicirti', .22, r(.75, .95), 3000); }
+  carp() { for (let i = 0; i < 4; i++) setTimeout(() => this.vur(.4, 3800, .05, 'highpass'), i * r(28, 48)); }, em() { cal('yudum1', .22, r(1.7, 2.1), 2600); }, sis() { this.vur(.2, 4200, .7, 'highpass'); }, tik() { this.vur(.12, 1800, .04, 'bandpass'); }, iyi() { this.ton(520, 540, .3, .07); setTimeout(() => this.ton(780, 800, .4, .06), 90); }, horoz() { cal('horoz', .5); }, gicirti() { cal('gicirti', .22, r(.75, .95), 3000); }
 };

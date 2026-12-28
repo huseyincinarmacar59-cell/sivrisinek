@@ -1,9 +1,10 @@
 // İnsanlar: hazır taranmış model + hazır animasyon, üstüne kodla kol hareketi (tokat, raket, terlik, sprey)
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {model, doku} from './dunya.js?v=4';
-import {yama} from './efekt.js?v=4';
-import {ses} from './ses.js?v=4';
+import {model, doku} from './dunya.js?v=5';
+import {yama} from './efekt.js?v=5';
+import {ses} from './ses.js?v=5';
+import {KISI} from './hikaye.js?v=5';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), sec = l => l[Math.floor(Math.random() * l.length)];
 const LAF = {
   tokat: ['Gel buraya gel!', 'Yine mi sen ya!', 'Bu sefer aldım seni.', 'Kaşındırdın be!'], iska: ['Hay ben senin...', 'Kendime vurdum ya!', 'Nereye gitti bu?', 'Uff, acıdı.'], av: ['Kalktım, bittin sen!', 'Raketi getirin!', 'Bu gece ya sen ya ben.'], sprey: ['Al sana ilaç!', 'Bunun kokusu üç gün çıkmaz.'], terlik: ['Terlik geliyor!', 'Anadan kalma yöntem!'], don: ['Gitti galiba...', 'Neyse, yarın bakarız.'], oldu: ['Oh be!', 'Aldım! Gördün mü?', 'Şimdi uyunur işte.']
@@ -28,6 +29,7 @@ export class Insan {
   sil(s) { this.mx.stopAllAction(); s.remove(this.kok, this.raket, this.kutu, this.terlik); }
   oyna(ad, gecis = .4) { if (this.anim == ad) return; const y = this.kl[ad], e = this.kl[this.anim]; y.reset().play(); if (e) { e.crossFadeTo(y, gecis, false); } this.anim = ad; }
   yerlestir(t) { const k = this.kok; if (t >= 1) { k.position.copy(this.ev.p); k.rotation.set(this.yatar ? -Math.PI / 2 : 0, this.ev.ry, 0); } }
+  konus() { this.laf = {t: this.kisi.laf, s: 4.2}; }
   kp(ad, v = V()) { return v.setFromMatrixPosition(this.kemik[ad].matrixWorld); }
   soyle(tur) { this.laf = {t: sec(LAF[tur]), s: 2.6}; }
 
@@ -74,7 +76,7 @@ export class Insan {
     if (o.icerde && o.ucuyor) art += (.004 + o.v * .0385) * T.MathUtils.clamp((1.1 - ud) / .6, 0, 1) * (1 - o.sessiz * .14);
     if (bende) art += (o.emiyor ? (o.damar ? .059 : .125) * o.risk : .01) * (1 - o.sessiz * .1); this.alarm += art * kiz * yum * dt; if (!bende && art < .005) this.alarm -= dt * .27; this.alarm = Math.max(0, this.alarm) + (o.batis && bende ? .04 : 0);
     if (this.alarm >= 1 && !this.vurus && this.durum != 'gecis' && o.icerde && ud < 2.6) {
-      this.alarm = 0; this.kizgin++; const k = this.kizgin;
+      this.alarm = 0; olay.push('tepki'); this.kizgin++; const k = this.kizgin;
       if (this.sadeceEl || k % 3 == 1 || ud < .7 && k % 3 != 0) this.tokatla(o, bende); else if (this.kind == 'raket' && k % 3 == 2) this.terlikAt(o); else if (this.durum == 'ev') this.kalk(olay);
     }
     // ayakta av
@@ -110,12 +112,12 @@ export class Insan {
       olay.uyari = {k: kalk, tip: v.tip};
     } else {
       const s = v.t - v.kur, vur = .1;
-      if (v.tip == 'sprey') { this.hedef[y].copy(S).addScaledVector(dir, .46); if (!v.vurdu) { v.vurdu = 1; ses.sis(); } if (s < .7) olay.push({sis: this.elUcu(y).addScaledVector(dir, .12), yon: dir.clone()}); if (s > .95) this.vurus = null; return; }
+      if (v.tip == 'sprey') { this.hedef[y].copy(S).addScaledVector(dir, .46); if (!v.vurdu) { v.vurdu = 1; ses.sis(); } if (s < .7) olay.push({sis: this.elUcu(y).addScaledVector(dir, .12), yon: dir.clone()}); if (s > .95) { this.vurus = null; if (S.distanceTo(o.p) < 2.4) olay.push({kacti: 'sprey'}); } return; }
       const uz = v.tip == 'raket' ? .36 : .085, hd = v.p.clone().addScaledVector(v.p.clone().sub(S).normalize(), -uz); this.hedef[y].lerp(hd, Math.min(1, s / vur)); w[y] = 1;
       if (s >= vur && !v.vurdu) {
         v.vurdu = 1;
         if (v.tip == 'terlik') { const p = this.elUcu(y), t = p.distanceTo(o.p) / 5.2; this.terlikV = o.p.clone().sub(p).multiplyScalar(1 / t).add(V(0, .5 * 5 * t, 0)); this.terlik.position.copy(p); this.terlikT = 0; ses.savur(); }
-        else { const er = S.distanceTo(v.p) < (v.tip == 'raket' ? 1.08 : .78), kac = v.p.distanceTo(o.p); if (v.tip == 'el') { if (er && bende || S.distanceTo(v.p) < .75 && Math.random() < .5) ses.tokat(); else ses.savur(); } if (er && kac < (v.tip == 'raket' ? .16 : .115)) { olay.push({ol: v.tip}); this.soyle('oldu'); if (v.tip == 'raket') ses.carp(); else ses.tokat(); } else { olay.push('iska'); if (Math.random() < .55) this.soyle('iska'); } }
+        else { const er = S.distanceTo(v.p) < (v.tip == 'raket' ? 1.08 : .78), kac = v.p.distanceTo(o.p); if (v.tip == 'el') { if (er && bende || S.distanceTo(v.p) < .75 && Math.random() < .5) ses.tokat(); else ses.savur(); } if (er && kac < (v.tip == 'raket' ? .16 : .115)) { olay.push({ol: v.tip}); this.soyle('oldu'); if (v.tip == 'raket') ses.carp(); else ses.tokat(); } else { olay.push('iska'); if (kac < .7) olay.push({kacti: v.tip}); if (Math.random() < .55) this.soyle('iska'); } }
       }
       if (s > .38) { w[y] += (0 - w[y]) * Math.min(1, dt * 7); if (s > .8) this.vurus = null; }
     }
@@ -123,12 +125,12 @@ export class Insan {
   esya(dt, o, olay) {
     const av = this.durum == 'av', y = 'R'; for (const [e, g] of [[this.raket, av && this.kind == 'raket'], [this.kutu, av && this.kind == 'sprey']]) { e.visible = g; if (g) { const h = this.elUcu(y), s = this.kp('R_Forearm'), d = (e == this.kutu ? V(0, 1, 0) : h.clone().sub(s).normalize().lerp(V(0, 1, 0), .15).normalize()); e.position.copy(h); e.quaternion.setFromUnitVectors(V(0, 1, 0), d); } }
     this.telM.emissiveIntensity = this.vurus?.tip == 'raket' ? 3 : .3;
-    if (this.terlik.visible) { if (this.terlikV) { this.terlikT += dt; this.terlikV.y -= 5 * dt; this.terlik.position.addScaledVector(this.terlikV, dt); this.terlik.rotation.x += dt * 11; this.terlik.rotation.y += dt * 4; if (this.terlik.position.distanceTo(o.p) < .13) { olay.push({ol: 'terlik'}); ses.tokat(); this.terlikV = null; } else if (this.terlik.position.y < .2 || this.terlikT > 1.6) { this.terlik.position.y = Math.max(.19, this.terlik.position.y); this.terlik.rotation.x = 0; this.terlikV = null; this.terlikT = 0; this.yerde = 3; ses.dus(); } } else if (this.yerde > 0) { if ((this.yerde -= dt) <= 0) this.terlik.visible = false; } else if (this.vurus?.tip == 'terlik') { this.terlik.position.copy(this.elUcu('R')); } else this.terlik.visible = false; }
+    if (this.terlik.visible) { if (this.terlikV) { this.terlikT += dt; this.terlikV.y -= 5 * dt; this.terlik.position.addScaledVector(this.terlikV, dt); this.terlik.rotation.x += dt * 11; this.terlik.rotation.y += dt * 4; if (this.terlik.position.distanceTo(o.p) < .13) { olay.push({ol: 'terlik'}); ses.tokat(); this.terlikV = null; } else if (this.terlik.position.y < .2 || this.terlikT > 1.6) { this.terlik.position.y = Math.max(.19, this.terlik.position.y); this.terlik.rotation.x = 0; this.terlikV = null; this.terlikT = 0; this.yerde = 3; ses.dus(); if (o.icerde) olay.push({kacti: 'terlik'}); } } else if (this.yerde > 0) { if ((this.yerde -= dt) <= 0) this.terlik.visible = false; } else if (this.vurus?.tip == 'terlik') { this.terlik.position.copy(this.elUcu('R')); } else this.terlik.visible = false; }
   }
 }
 export async function insanKur(ev, sahne) {
-  const t = ev.tema, i = t == 'salon' ? 1 : t == 'yatak' ? 2 : 3, g = await model('insan' + i), x = ev.x;
-  return new Insan(g, {sahne, seviye: ev.seviye, sadeceEl: t == 'salon', kind: t == 'yatak' ? 'raket' : 'sprey', yatar: t == 'yatak',
+  const t = ev.tema, kisi = KISI[ev.seviye][t], g = await model('insan' + kisi.model), x = ev.x;
+  return new Insan(g, {sahne, kisi, seviye: ev.seviye, sadeceEl: t == 'salon' && ev.seviye == 1, kind: t == 'mutfak' ? 'sprey' : 'raket', yatar: t == 'yatak',
     ev: t == 'salon' ? {p: V(x + 2.42, .16, -.32), ry: -Math.PI / 2} : t == 'yatak' ? {p: V(x + 1.32, .16 + .69, -1.33), ry: 0} : {p: V(x + 1.0, .16, -.02), ry: 0},
-    ayakta: t == 'yatak' ? V(x + 2.35, .165, -.2) : V(x - .6, .165, -.5), alan: t == 'yatak' ? [x - 2.3, x + 2.4, -.1, 2.7] : [x - 2.4, x - .1, -1.9, 2.6]});
+    ayakta: t == 'yatak' ? V(x + 2.35, .165, -.2) : t == 'salon' ? V(x + 1.5, .165, 1.35) : V(x - .6, .165, -.5), alan: t == 'yatak' ? [x - 2.3, x + 2.4, -.1, 2.7] : t == 'salon' ? [x - 2.2, x + 1.8, 1.0, 2.7] : [x - 2.4, x - .1, -1.9, 2.6]});
 }
