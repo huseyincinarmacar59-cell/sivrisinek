@@ -54,7 +54,7 @@ let evler = [], sokak = null, mod = 'yukle';
 function mahalleKur() {
   for (const e of evler) e.bosalt(sahne); if (sokak) sahne.remove(sokak.g);
   const s = rasgele(D.tohum + D.mahalle * 101), tema = D.mahalle == 1 ? ['yatak', 'salon', 'mutfak'] : ['salon', 'yatak', 'mutfak'].map(a => [s(), a]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
-  evler = tema.map((t, i) => { const e = new Ev(t, (i - 1) * 14, D.mahalle, s); sahne.add(e.g); return e; }); sokak = sokakKur(sahne, evler, s, zaman); ay.shadow.needsUpdate = true; golgeH.set(999, 0, 0); if (sahne.environment) hazirla();
+  evler = tema.map((t, i) => { const e = new Ev(t, (i - 1) * 14, D.mahalle, s); sahne.add(e.g); return e; }); sokak = sokakKur(sahne, evler, s, zaman); ay.shadow.needsUpdate = true; golgeH.set(999, 0, 0); 
 }
 const golgeH = V(999, 0, 0);
 const yuvaPos = () => sokak.yuva;
@@ -65,7 +65,7 @@ async function odaOrtam(e) { // odanın kendi yansıma küresi; her karede bir y
   await kareBekle(); const t = pm.fromCubemap(rt.texture).texture; for (const m of e.icMat) { m.envMap = t; m.envMapIntensity = 1; } rt.dispose();
 }
 /* Evleri sen oynarken arkada, parça parça hazırlar: model, doku, shader ayrı ayrı karelere dağılır */
-let hazirSira = 0, hazirZincir = Promise.resolve(); const hazirla = () => { const s = ++hazirSira; hazirZincir = hazirZincir.then(() => s == hazirSira && hazirlaIc(s)); };
+let hazirSira = 0, hazirZincir = Promise.resolve(); const hazirla = () => { const s = ++hazirSira; return hazirZincir = hazirZincir.then(() => s == hazirSira && hazirlaIc(s)); };
 async function hazirlaIc(s) {
   const l = evler.slice(); while (l.length) { l.sort((a, b) => Math.abs(a.x - P.p.x) - Math.abs(b.x - P.p.x)); const e = l.shift(); if (e.yukleniyor) continue;
     try { await e.yukle(sahne, q => insanKur(q, sahne)); if (s != hazirSira || e.silindi) return; const ic = e.hamIc; ic.visible = false; const tx = new Set(); for (const m of e.icMat) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (m[k]?.image) tx.add(m[k]); for (const t of tx) { r.initTexture(t); await kareBekle(); if (s != hazirSira) return; }
@@ -126,7 +126,7 @@ function yuvaYaz() {
   sat('Yumurtla', 'Sürüne bir sinek katılır: yedek can olur, yuvaya azar azar kan taşır', YUM(), D.suru >= 12, () => { D.suru++; suruKur(); });
   sat(`Mahalle ${D.mahalle + 1}`, 'Yeni sokak, yeni ev dizilimi, daha çok önlem', MAH(), false, () => { D.mahalle++; yeniMahalle(); });
 }
-function yeniMahalle() { $('yuva').hidden = true; mahalleKur(); dogur(); mod = 'oyun'; soyle(`Mahalle ${D.mahalle}. Buradakiler daha tedbirli.`, 4); al(); }
+async function yeniMahalle() { $('yuva').hidden = true; $('hud').hidden = true; $('gec').textContent = `Mahalle ${D.mahalle} hazırlanıyor`; $('gec').hidden = false; mod = 'menu'; mahalleKur(); await hazirla(); $('gec').hidden = true; $('hud').hidden = false; dogur(); mod = 'oyun'; soyle(`Mahalle ${D.mahalle}. Buradakiler daha tedbirli.`, 4); al(); }
 async function suruKur() { for (const s of suruler) sahne.remove(s.o); suruler = []; const g = await model('suru'); for (const s of suruler) sahne.remove(s.o); suruler = []; for (let i = 0; i < Math.min(D.suru, Q.dusuk ? 5 : 10); i++) { const o = g.scene.clone(true); o.scale.setScalar(.14); sahne.add(o); suruler.push({o, f: i * 2.1, h: V()}); } }
 
 /* Kontroller */
@@ -253,7 +253,7 @@ let onceT = 0; function dongu(ms) {
 
 /* Açılış */
 (async () => {
-  const cu = $('yuk').firstElementChild, ad = (n, s) => cu.style.width = n / s * 100 + '%'; const l = ['sinek', 'agac', 'bitki', 'suru', 'insan1', 'kanepe']; let n = 0; mahalleKur(); await Promise.all(l.map(a => model(a).then(() => ad(++n, l.length + 1)))); await menuKur(); await suruKur();
-  const y = yuvaPos(); P.p.copy(y); mod = 'menu'; await envHazir; try { menuKam(0); await r.compileAsync(sahne, cam); } catch {} ad(1, 1); $('basla').disabled = false; $('basla').textContent = 'Uç'; $('yuk').style.opacity = 0; if (!window.__test) requestAnimationFrame(dongu); hazirla(); window.__hazir = 1;
+  const cu = $('yuk').firstElementChild, ad = (n, s) => cu.style.width = n / s * 100 + '%'; const l = ['sinek', 'agac', 'bitki', 'suru', 'insan1', 'kanepe']; let n = 0; mahalleKur(); await Promise.all(l.map(a => model(a).then(() => ad(++n, l.length + 6)))); await menuKur(); await suruKur();
+  const y = yuvaPos(); P.p.copy(y); mod = 'menu'; await envHazir; try { menuKam(0); await r.compileAsync(sahne, cam); } catch {} if (!window.__test) { requestAnimationFrame(dongu); const iz = setInterval(() => ad(l.length + evler.filter(e => e.hazir).length * 2, l.length + 6), 150); await Promise.race([hazirla(), new Promise(f => setTimeout(f, 40000))]); clearInterval(iz); } else hazirla(); ad(1, 1); $('basla').disabled = false; $('basla').textContent = 'Uç'; $('yuk').style.opacity = 0; window.__hazir = 1;
 })().catch(e => { console.error(e); $('basla').textContent = 'Yüklenemedi'; $('tus').textContent = 'Oyun açılamadı. Sayfayı yenileyip tekrar dene.'; });
 Object.assign(window, {OYUN: {P, D2, damarU, damarUzak, D: () => D, T, evler: () => evler, cam, r, guncelle, ciz, hud, kon, uc, dogur, tus, em: v => emBas = v, mod: v => v ? (mod = v) : mod, sokak: () => sokak, menuS: () => menuS, govde}});

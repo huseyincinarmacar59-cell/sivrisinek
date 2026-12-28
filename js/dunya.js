@@ -183,7 +183,7 @@ export class Ev {
       if (this.seviye > 1) prizTablet(1.0, .35, -d + .01, 0); if (this.seviye > 2) vantilator(.2, -2.2, .9);
     } else if (tema == 'yatak') {
       // yatak: baş arka duvarda
-      B.kati(K.ahsapK, yk(1.72, .26, 2.1, .02), .9, .2, -d + 1.12); B.kati(K.ahsapK, yk(1.76, 1.05, .07, .03), .9, .55, -d + .05); for (const s of [-.42, .42]) B.ekle(pbr('kumas', 1, {map: null, color: 0x6d6257, normalMap: doku('kumas_n', .07, false), roughness: .95}), yk(.78, .5, .05, .04), .9 + s, .78, -d + .1);
+      B.kati(K.ahsapK, yk(1.72, .26, 2.1, .02), .9, .2, -d + 1.12); B.kati(K.ahsapK, yk(1.76, 1.05, .07, .03), .9, .55, -d + .05); for (const s of [-.42, .42]) B.ekle(std({color: 0x6d6257, normalMap: doku('kumas_n', .07, false), roughness: .95}), yk(.78, .5, .05, .04), .9 + s, .78, -d + .1);
       B.kati(K.carsaf, yk(1.62, .22, 2.0, .07, 5), .9, .44, -d + 1.12); for (const s of [-.4, .4]) { const y = new T.SphereGeometry(.5, 36, 24), p = y.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i) * 2, Y = p.getY(i) * 2, Z = p.getZ(i) * 2, q = (a, e) => Math.sign(a) * Math.abs(a) ** e; p.setXYZ(i, q(X, .6) * .33, q(Y, 1) * .085 * (1 + .06 * Math.sin(X * 9) * Math.cos(Z * 7)), q(Z, .6) * .22); } y.computeVertexNormals(); const u = y.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i), p.getZ(i)); B.ekle(K.carsaf, y, .9 + s, .59, -d + .4); }
       leke(B, .9, .008, -d + 1.15, 1.9, 2.4);
       // yorgan: vücudun üstünden dökülen kumaş
