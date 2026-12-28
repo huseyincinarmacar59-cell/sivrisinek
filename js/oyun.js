@@ -1,10 +1,10 @@
 // Oyun döngüsü: uçuş, konma, kan emme, tehlikeler, yuva, kontroller
 import * as T from 'three';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
-import {Boru, damarU, damarUzak} from './efekt.js?v=3';
-import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes} from './dunya.js?v=3';
-import {insanKur, BOLGE} from './insan.js?v=3';
-import {ses} from './ses.js?v=3';
+import {Boru, damarU, damarUzak} from './efekt.js?v=4';
+import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes} from './dunya.js?v=4';
+import {insanKur, BOLGE} from './insan.js?v=4';
+import {ses} from './ses.js?v=4';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
 const DOK = matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0;
 

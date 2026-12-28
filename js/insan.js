@@ -1,9 +1,9 @@
 // İnsanlar: hazır taranmış model + hazır animasyon, üstüne kodla kol hareketi (tokat, raket, terlik, sprey)
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {model, doku} from './dunya.js?v=3';
-import {yama} from './efekt.js?v=3';
-import {ses} from './ses.js?v=3';
+import {model, doku} from './dunya.js?v=4';
+import {yama} from './efekt.js?v=4';
+import {ses} from './ses.js?v=4';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), sec = l => l[Math.floor(Math.random() * l.length)];
 const LAF = {
   tokat: ['Gel buraya gel!', 'Yine mi sen ya!', 'Bu sefer aldım seni.', 'Kaşındırdın be!'], iska: ['Hay ben senin...', 'Kendime vurdum ya!', 'Nereye gitti bu?', 'Uff, acıdı.'], av: ['Kalktım, bittin sen!', 'Raketi getirin!', 'Bu gece ya sen ya ben.'], sprey: ['Al sana ilaç!', 'Bunun kokusu üç gün çıkmaz.'], terlik: ['Terlik geliyor!', 'Anadan kalma yöntem!'], don: ['Gitti galiba...', 'Neyse, yarın bakarız.'], oldu: ['Oh be!', 'Aldım! Gördün mü?', 'Şimdi uyunur işte.']
@@ -69,11 +69,12 @@ export class Insan {
     const olay = []; this.zaman += dt; if (this.laf && (this.laf.s -= dt) <= 0) this.laf = null; if (!o.emiyor) this.kan = Math.min(25, this.kan + dt * .12);
     const uyanik = !this.yatar || this.durum != 'ev', bas = this.kp('Head'), ud = bas.distanceTo(o.p), bende = o.kondu?.insan == this;
     // fark etme: vızıltı kulağa yaklaştıkça, ısırık her zaman
-    const kiz = 1 + this.seviye * .12, yum = 1 - o.suru * .025; let art = 0;
-    if (o.icerde && o.ucuyor) art += (.22 + o.v * .3) * Math.max(0, 1 - ud / 1.7) ** 1.6 * (1 - o.sessiz * .14) * (uyanik ? .62 : .5);
-    if (bende) art += (o.emiyor ? .185 * o.risk * (o.damar ? .72 : 1.75) : .03) * (1 - o.sessiz * .1); this.alarm += art * kiz * yum * dt; if (art < .02) this.alarm -= dt * .09; this.alarm = Math.max(0, this.alarm) + (o.batis && bende ? .07 : 0);
+    const kiz = (this.sadeceEl ? 1 : 1.15) * (1 + (this.seviye - 1) * .12), yum = 1 - o.suru * .025; let art = 0;
+// saniyede dolan pay: yanında uçmak 1/20, hızlı uçmak 1/10, damardan emmek 1/20, ıskalamak 1/9 (ön kol, kolay ev)
+    if (o.icerde && o.ucuyor) art += (.004 + o.v * .0385) * T.MathUtils.clamp((1.1 - ud) / .6, 0, 1) * (1 - o.sessiz * .14);
+    if (bende) art += (o.emiyor ? (o.damar ? .059 : .125) * o.risk : .01) * (1 - o.sessiz * .1); this.alarm += art * kiz * yum * dt; if (!bende && art < .005) this.alarm -= dt * .27; this.alarm = Math.max(0, this.alarm) + (o.batis && bende ? .04 : 0);
     if (this.alarm >= 1 && !this.vurus && this.durum != 'gecis' && o.icerde && ud < 2.6) {
-      this.alarm = .4; this.kizgin++; const k = this.kizgin;
+      this.alarm = 0; this.kizgin++; const k = this.kizgin;
       if (this.sadeceEl || k % 3 == 1 || ud < .7 && k % 3 != 0) this.tokatla(o, bende); else if (this.kind == 'raket' && k % 3 == 2) this.terlikAt(o); else if (this.durum == 'ev') this.kalk(olay);
     }
     // ayakta av
