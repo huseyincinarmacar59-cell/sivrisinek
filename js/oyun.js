@@ -1,12 +1,12 @@
 // Oyun döngüsü: uçuş, konma, kan emme, tehlikeler, yuva, kontroller
 import * as T from 'three';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
-import {Boru, damarU, damarUzak} from './efekt.js?v=6';
-import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu} from './dunya.js?v=6';
-import {insanKur, BOLGE} from './insan.js?v=6';
-import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=6';
-import {ses} from './ses.js?v=6';
-import {BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=6';
+import {Boru, damarU, damarUzak} from './efekt.js?v=7';
+import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu} from './dunya.js?v=7';
+import {insanKur, BOLGE} from './insan.js?v=7';
+import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=7';
+import {ses} from './ses.js?v=7';
+import {BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=7';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
 const DOK = matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0;
 
@@ -225,7 +225,7 @@ function guncelle(dt) {
   // kapılar ve yakındaki evin içini yükleme
   let yakin = null, yu = 99; for (const e of evler) {
     const d = Math.hypot(Math.max(0, Math.abs(P.p.x - e.x) - 4), Math.max(0, Math.abs(P.p.z) - 3.5)); if (d < yu) { yu = d; yakin = e; }
-    if (e.hazir) { const g = d == 0 || d < 13 && P.p.z > 2.2 && fr.intersectsBox(kutuB.set(e.min, e.max)); e.ic.visible = g; e.insan.kok.visible = e.insan.disarda ? fr.intersectsSphere(kure.set(e.insan.kok.position, 1.9)) && e.insan.kok.position.distanceTo(P.p) < 45 : g; e.perdeIsik.visible = !g && d >= 13; }
+    if (e.hazir) { const g = d == 0 || d < 13 && P.p.z > 2.2 && fr.intersectsBox(kutuB.set(e.min, e.max)); e.ic.visible = g; e.insan.kok.visible = e.insan.disarda ? fr.intersectsSphere(kure.set(e.insan.kok.position, 1.9)) && e.insan.kok.position.distanceTo(P.p) < 32 : g; e.perdeIsik.visible = !g && d >= 13; }
     if (e.tema == 'mutfak') { const f = (t + 4) % 15, h = f < 7 ? 1.05 + Math.sin(t * 1.7) * .06 : 0, on = e.kapiAci; e.kapiAci += (h - e.kapiAci) * Math.min(1, dt * 1.6); if (on < .2 && e.kapiAci >= .2 && d < 3) ses.gicirti(); if (h && !e.ka) { e.ka = 1; } if (!h) e.ka = 0; e.kapi.rotation.y = e.kapiAci; }
     if (e.fan) e.fan.pal.rotation.z += dt * 26; if (e.tv && e.ic?.visible && kare % 9 == 0) tvCiz(e.tv, t);
   }
@@ -251,7 +251,7 @@ function guncelle(dt) {
   // dış ışıklar
   const L = sokak.lambalar.slice().sort((a, b) => a.distanceToSquared(P.p) - b.distanceToSquared(P.p)); sokI.forEach((s, i) => { s.position.copy(L[i]); s.intensity += ((icerde || G.gun ? 0 : 42) - s.intensity) * Math.min(1, dt * 3); });
   if (mod == 'menu' || mod == 'yukle') { const m = menuS?.position ?? P.p; sokI[0].position.set(m.x + .05, m.y + .06, m.z + .06); sokI[0].intensity = .16; if (sokI[1]) { sokI[1].position.set(m.x - .06, m.y + .03, m.z - .06); sokI[1].intensity = .12; } }
-  if (golgeH.distanceTo(P.p) > 8 || G.gun && !icerde && kare % 4 == 0) { golgeH.copy(P.p); ay.target.position.set(P.p.x, 0, 4); ay.position.copy(ay.target.position).addScaledVector(G.gun ? GUNES : AY, 40); ay.shadow.needsUpdate = true; } oda.shadow.autoUpdate = false; oda.shadow.needsUpdate = !!aktif && aktif.ic.visible && kare % (icerde ? 2 : 6) == 0;
+  if (golgeH.distanceTo(P.p) > 8 || G.gun && !icerde && kare % (yakinlar.length ? 4 : 12) == 0) { golgeH.copy(P.p); ay.target.position.set(P.p.x, 0, 4); ay.position.copy(ay.target.position).addScaledVector(G.gun ? GUNES : AY, 40); ay.shadow.needsUpdate = true; } oda.shadow.autoUpdate = false; oda.shadow.needsUpdate = !!aktif && aktif.ic.visible && kare % (icerde ? 2 : 6) == 0;
   U.ic.value += ((icerde ? 1 : 0) - U.ic.value) * Math.min(1, dt * 3); U.t.value = t % 100; U.hiz.value = kis(P.v.length() / 4, 0, 1); U.tehlike.value += (Math.max(uyariK, P.kork) - U.tehlike.value) * Math.min(1, dt * 14); U.zehir.value += ((P.zehirli ? kis((70 - P.can) / 70, 0, 1) : 0) - U.zehir.value) * Math.min(1, dt * 4); U.karart.value += ((mod == 'olum' ? .8 : 0) - U.karart.value) * Math.min(1, dt * 5); U.poz.value += ((icerde ? (icEv.isikAcik ? .95 : 2.8) : G.gun ? .98 + .35 * (1 - P.can / 100) : 1.9 + gok.material.uniforms.safak.value * .5) - U.poz.value) * Math.min(1, dt * 2); P.kork = Math.max(0, P.kork - dt);
   const ue = yakin?.hazir ? yakin.insan : null, un = ue ? 1 - kis(ue.kp('Head').distanceTo(P.p) / 5, 0, 1) : 0; ses.kare({hiz: P.v.length(), ucuyor: oyun && P.durum == 'uc', sessiz: et(D.sessiz) * 5.6, disari: !icerde, hor: ue?.yatar && ue.durum == 'ev' && !ue.vurus ? un : 0, fan: yakin?.fan && yakin.hazir ? kis(1 - yakin.fan.p.distanceTo(P.p) / 4, 0, 1) : 0, saat: yakin?.hazir ? kis(1 - V(yakin.x + .45, 2.05, 3.2).distanceTo(P.p) / 3, 0, 1) : 0, gun: G.gun, tv: yakin?.tv ? kis(1 - yakin.tv.p.distanceTo(P.p) / 7, 0, 1) : 0});
 }
@@ -317,8 +317,8 @@ function menuKam(t) { const y = yuvaPos(); const p = V(y.x - .9, .73, y.z + .55)
 const fr = new T.Frustum(), fm = new T.Matrix4();
 function yansimalar() {
   cam.updateMatrixWorld(); fr.setFromProjectionMatrix(fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const ev = evler.find(e => e.hazir && e.ice(P.p, .3)), l = ev ? ev.yansimalar : [sokak.yansima]; let n = Q.dusuk ? 1 : 2; for (const e of evler) e.yansimalar?.forEach(y => y.u.refGuc.value = 0); sokak.yansima.u.refGuc.value = 0;
-  if (Q.dusuk && kare % 2 && son) { for (const y of son) y.u.refGuc.value = 1; return; } son = []; const gv = govde.visible; govde.visible = false; if (ayna && mod == 'oyun') { ayna.visible = true; ayna.position.copy(P.p); ayna.rotation.set(0, P.yaw + Math.PI / 2, 0); }
-  for (const y of l) { if (!n || !y.gorunur(fr, cam)) continue; const ay2 = ev && y == l[0] && l.length > 1; if (ay2 && y.mesh.getWorldPosition(kutuB.min).distanceTo(P.p) > 5.5) continue; n--; if (ay2 || !y.taze || kare % 2) { y.ciz(r, sahne, cam); y.taze = true; } y.u.refGuc.value = 1; son.push(y); } if (ayna) ayna.visible = false; govde.visible = gv;
+  if (Q.dusuk && kare % 2 && son) { for (const y of son) y.u.refGuc.value = 1; return; } son = []; const gz = G.gun && !ev ? [gd.g, ...evler.flatMap(e => e.hazir ? [e.ic, ...(e.insan.kok.position.distanceTo(P.p) > 9 ? [e.insan.kok] : [])] : [])].filter(o => o.visible) : []; gz.forEach(o => o.visible = false); const gv = govde.visible; govde.visible = false; if (ayna && mod == 'oyun') { ayna.visible = true; ayna.position.copy(P.p); ayna.rotation.set(0, P.yaw + Math.PI / 2, 0); }
+  for (const y of l) { if (!n || !y.gorunur(fr, cam)) continue; const ay2 = ev && y == l[0] && l.length > 1; if (ay2 && y.mesh.getWorldPosition(kutuB.min).distanceTo(P.p) > 5.5) continue; n--; if (ay2 || !y.taze || kare % 2) { y.ciz(r, sahne, cam); y.taze = true; } y.u.refGuc.value = 1; son.push(y); } if (ayna) ayna.visible = false; govde.visible = gv; gz.forEach(o => o.visible = true);
 } let son = null;
 function ciz(dt) {
   if (mod == 'oyun' || mod == 'olum') { const f = P.durum == 'uc'; kanat.forEach((k, i) => { k.visible = f; k.rotation.set(.5 + Math.random() * .9, 0, (i ? -1 : 1) * (.4 + Math.random() * .7)); k.material.opacity = .03 + Math.random() * .05; }); hort.position.z = -.0085 - P.hortum * .003; hort.position.y = -.0082 - P.hortum * .001; hort.rotation.x = -P.hortum * .5 + (P.emiyor ? Math.sin(zaman.value * 22) * .025 : 0); hort.material = P.emiyor ? kanM : kM; if (menuS) menuS.visible = false; }

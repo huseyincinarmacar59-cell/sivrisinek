@@ -1,7 +1,7 @@
 // Gündüz: güneş, gölge, bahçe çayı, kaldırımdakiler, çiçek, yumurta birikintileri, kuş, örümcek ağı
 import * as T from 'three';
-import {malzeme, model, isikHavuzu, Insaat} from './dunya.js?v=6';
-import {ses} from './ses.js?v=6';
+import {malzeme, model, isikHavuzu, Insaat} from './dunya.js?v=7';
+import {ses} from './ses.js?v=7';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
 export const GUNES = V(-.45, .95, .62).normalize(), AY = V(-.45, .55, .62).normalize();
 
@@ -13,7 +13,7 @@ export class Gunduz {
   constructor(sahne) { this.sahne = sahne; this.g = new T.Group(); sahne.add(this.g); this.g.visible = false; this.kusKur(); this.orumcekKur(); }
   /* Sokağa göre kurulan şeyler */
   async kur(sokak, evler) {
-    this.sokak = sokak; if (this.y) this.g.remove(this.y); const y = this.y = new T.Group(); this.g.add(y); const K = malzeme(); this.cicek = []; this.su = []; this.ag = [];
+    this.sokak = sokak; if (this.y) this.g.remove(this.y); const y = this.y = new T.Group(); this.g.add(y); const K = malzeme(); this.cicek = []; this.su = []; this.ag = []; this.uzak = [];
     // yumurta birikintileri: bir kısmı gölgede, bir kısmı güneşte
     const sm = this.sm ??= new T.MeshStandardMaterial({color: 0x26313a, roughness: .04, transparent: true, opacity: .82, envMapIntensity: 1.6}), ym = this.ym ??= new T.MeshStandardMaterial({color: 0x1b1712, roughness: .5});
     for (const [x, z, h] of [[-24.6, 7.2, .125], [-15.4, 5.2, .1], [-4.6, 15.2, .125], [4.4, 6.75, .125], [13.2, 4.9, .1], [19.4, 15.3, .125], [30, 7.1, .125]]) { const sh = new T.Shape(); for (let i = 0; i <= 26; i++) { const a = i / 26 * Math.PI * 2, r = .3 + .05 * Math.sin(a * 3 + x) + .035 * Math.sin(a * 5 + z); i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r * .75) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r * .75); } const m = new T.Mesh(new T.ShapeGeometry(sh), sm); m.rotation.x = -Math.PI / 2; m.position.set(x, h + .012, z); m.receiveShadow = true; y.add(m); const e = new T.InstancedMesh(new T.CapsuleGeometry(.0022, .007, 3, 8), ym, 40), q = new T.Matrix4(); for (let i = 0; i < 40; i++) e.setMatrixAt(i, q.makeTranslation((i % 8 - 3.5) * .005, .006, (Math.floor(i / 8) - 2) * .005)); e.position.set(x, h + .012, z); e.visible = false; y.add(e); this.su.push({p: V(x, h, z), m, e, su: 1, yum: -1, golge: golgede(V(x, h + .05, z), sokak)}); }
@@ -23,7 +23,7 @@ export class Gunduz {
     const orta = evler[3] ?? evler[0], bx = this.bx = orta.x - 3.3, bz = this.bz = 4.75, B = new Insaat(); B.kati(K.ahsap, new T.CylinderGeometry(.42, .42, .035, 30), bx, .8, bz); B.ekle(K.demir, new T.CylinderGeometry(.03, .03, .7, 12), bx, .45, bz); B.ekle(K.demir, new T.CylinderGeometry(.24, .26, .03, 24), bx, .11, bz);
     for (const [a, b] of [[-.2, .12], [.22, .08], [.02, -.22]]) { B.ekle(K.porselen, new T.CylinderGeometry(.05, .04, .01, 20), bx + a, .823, bz + b); B.ekle(K.cay, new T.CylinderGeometry(.021, .018, .06, 16), bx + a, .86, bz + b); } B.ekle(K.metal, new T.SphereGeometry(.08, 20, 14), bx, .9, bz + .02); B.ekle(K.metal, new T.CylinderGeometry(.012, .02, .05, 10), bx, .99, bz + .02); B.bitir(y); this.masa = [bx - .42, .78, bz - .42, bx + .42, .83, bz + .42];
     const s = await model('sandalye'), v = await model('vazo'); if (this.y != y) return;
-    this.yer = [[-.86, 0, Math.PI / 2], [.86, 0, -Math.PI / 2], [0, -.84, 0]].map(([a, b, r]) => ({p: V(bx + a, .09, bz + b), ry: r})); for (const q of this.yer) { const c = s.scene.clone(true); c.position.copy(q.p).add(V(-Math.sin(q.ry) * .1, 0, -Math.cos(q.ry) * .1)); c.rotation.y = q.ry; c.traverse(m => m.castShadow = m.receiveShadow = true); y.add(c); }
+    this.yer = [[-.86, 0, Math.PI / 2], [.86, 0, -Math.PI / 2], [0, -.84, 0]].map(([a, b, r]) => ({p: V(bx + a, .09, bz + b), ry: r})); for (const q of this.yer) { const c = s.scene.clone(true); c.position.copy(q.p).add(V(-Math.sin(q.ry) * .1, 0, -Math.cos(q.ry) * .1)); c.rotation.y = q.ry; c.traverse(m => m.castShadow = m.receiveShadow = true); y.add(c); this.uzak.push(c); }
     // çiçekler: vazodaki çiçeğin camı çıkarılmış hali
     for (const e of evler) for (const [a, b] of [[-3.3, 3.95], [-.1, 4.0]]) { const c = v.scene.clone(true); c.traverse(m => { if (m.isMesh && (m.material.transparent || m.material.transmission > 0 || /glass|vase/i.test(m.material.name + m.name))) m.visible = false; else if (m.isMesh) m.castShadow = true; }); c.scale.setScalar(2.9); c.position.set(e.x + a, .09, b); c.rotation.y = a * 9; y.add(c); this.cicek.push({c, p: V(e.x + a + .1, .5, b), dolu: true}); }
   }
@@ -44,6 +44,7 @@ export class Gunduz {
   guncelle(dt, t, o) {
     const ol = []; for (const s of this.su) { if (s.su <= 0) continue; s.su -= dt / (s.golge ? 220 : 42); const k = Math.max(0, s.su) ** .5; s.m.scale.setScalar(.25 + .75 * k); if (s.yum >= 0) { s.yum += dt / 55; if (s.yum >= 1) { s.yum = -1; s.e.visible = false; ol.push('catladi'); } } if (s.su <= 0) { s.m.visible = false; if (s.yum >= 0) { s.yum = -1; s.e.visible = false; ol.push('kurudu'); } } }
     for (const c of this.cicek) if (c.dolu && c.p.distanceTo(o.p) < .24 && o.oyun) { c.dolu = false; c.c.scale.setScalar(2.1); ol.push('oz'); }
+    for (const c of this.cicek) c.c.visible = c.p.distanceTo(o.p) < 12; for (const c of this.uzak) c.visible = Math.hypot(o.p.x - this.bx, o.p.z - this.bz) < 20;
     // kuş: yüksekte oyalananı görür, süzülür, dalar; saçak ya da ağaç altına inince bırakır
     const k = this.ks, g = this.kus, ort = o.icerde || this.sokak.tac.some(([c, r]) => c.distanceTo(o.p) < r + .2) || o.p.y < 1.5; k.yuksek = o.oyun && !ort && o.p.y > 3.1 ? k.yuksek + dt : Math.max(0, k.yuksek - dt * 1.5);
     if (k.d == 'yok' && k.yuksek > 3.5) { k.d = 'don'; k.t = 0; g.visible = true; k.a = Math.random() * 6; ses.kus(); }
