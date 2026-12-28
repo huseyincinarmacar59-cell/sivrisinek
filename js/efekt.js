@@ -41,7 +41,7 @@ export class Yansima {
 }
 
 /* Damar: konulan noktanın çevresinde, derinin kendi gölgelendiricisinde çizilir; hortum yaklaşınca belirir */
-export const damarU = {dMer: {value: new T.Vector3(0, -99, 0)}, dA: {value: new T.Vector3(1, 0, 0)}, dB: {value: new T.Vector3(0, 0, 1)}, dUc: {value: new T.Vector2()}, dSek: {value: new T.Vector4()}, dGuc: {value: 0}, dNab: {value: 0}};
+export const damarU = {dMer: {value: new T.Vector3(0, -99, 0)}, dA: {value: new T.Vector3(1, 0, 0)}, dB: {value: new T.Vector3(0, 0, 1)}, dUc: {value: new T.Vector2()}, dSek: {value: new T.Vector4()}, dGuc: {value: 0}, dNab: {value: 0}, dAlt: {value: 0}};
 export const damarUzak = (u, v, s) => { const c = Math.cos(s.x), k = Math.sin(s.x), w = u * c + v * k; return Math.abs(-u * k + v * c - s.y * Math.sin(w * 260 + s.z) - s.w); };
 
 /* MeshStandardMaterial'e ek özellik: yansıma, oda köşesi gölgesi, su birikintisi, yakın deri dokusu */
@@ -53,7 +53,7 @@ export function yama(mat, o) {
     let f = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vWP;varying vec4 vRU;float bir=0.;
       ${o.ref ? 'uniform sampler2D tRef;uniform float refGuc;' : ''}${o.oda ? 'uniform vec3 odaA,odaB;' : ''}
-      ${o.birikinti ? 'uniform sampler2D tBir,tSu;uniform float zaman;' : ''}${o.deri ? 'uniform sampler2D tDeri;uniform vec3 dMer,dA,dB;uniform vec2 dUc;uniform vec4 dSek;uniform float dGuc,dNab;' : ''}`);
+      ${o.birikinti ? 'uniform sampler2D tBir,tSu;uniform float zaman;' : ''}${o.deri ? 'uniform sampler2D tDeri;uniform vec3 dMer,dA,dB;uniform vec2 dUc;uniform vec4 dSek;uniform float dGuc,dNab,dAlt;' : ''}`);
     if (o.birikinti) f = f.replace('#include <map_fragment>', `#include <map_fragment>
         bir=smoothstep(.25,.6,texture2D(tBir,vWP.xz*.085).r);diffuseColor.rgb*=mix(.8,.32,bir);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor*.8,.04,bir);')
@@ -63,7 +63,7 @@ export function yama(mat, o) {
     if (o.deri) f = f.replace('#include <map_fragment>', `#include <map_fragment>
         if(dGuc>0.){vec3 dd=vWP-dMer;if(dot(dd,dd)<.0016){vec2 q=vec2(dot(dd,dA),dot(dd,dB));float c=cos(dSek.x),k=sin(dSek.x),w=q.x*c+q.y*k,s=-q.x*k+q.y*c-dSek.y*sin(w*260.+dSek.z)-dSek.w;
         float gen=.0011*(1.+.22*dNab),dm=exp(-s*s/(gen*gen)),yan=exp(-s*s/(gen*gen*9.));float ac=exp(-dot(q-dUc,q-dUc)/.000042)*dGuc;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.13,.30),dm*(ac*.78+.05*dGuc));diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.74,.86),yan*ac);}}`);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.20,.13,.30),vec3(1.7,.95,.15),dAlt),dm*(ac*.78+(.05+.12*dAlt)*dGuc));diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.74,.86),yan*ac);}}`);
     if (o.deri) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {float yk=1.-smoothstep(.05,.5,length(vViewPosition));if(yk>0.){vec2 d=texture2D(tDeri,vNormalMapUv*26.).xy*2.-1.;
         normal=normalize(normal+tbn*vec3(d*.3*yk,0.));}}`);
@@ -81,9 +81,9 @@ export function yama(mat, o) {
 }
 
 const SON = {
-  uniforms: {tDiffuse: {value: null}, ic: {value: 0}, tehlike: {value: 0}, zehir: {value: 0}, karart: {value: 0}, hiz: {value: 0}, isi: {value: 0}, t: {value: 0}, oran: {value: 1.6}, poz: {value: 1}},
+  uniforms: {tDiffuse: {value: null}, ic: {value: 0}, tehlike: {value: 0}, zehir: {value: 0}, karart: {value: 0}, hiz: {value: 0}, isi: {value: 0}, t: {value: 0}, oran: {value: 1.6}, poz: {value: 1}, gun: {value: 0}},
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float ic,tehlike,zehir,karart,hiz,isi,t,oran,poz;
+  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float ic,tehlike,zehir,karart,hiz,isi,t,oran,poz,gun;
   vec3 aces(vec3 x){x*=.62;mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);return clamp(b*x,0.,1.);}
   float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);}
   void main(){vec2 c=u-.5;float r=dot(c*vec2(1.,.9),c);vec2 p=u;
@@ -94,9 +94,9 @@ const SON = {
     float ab=(.0012+.004*hiz)*r*4.;vec3 col=vec3(texture2D(tDiffuse,p+c*ab).r,texture2D(tDiffuse,p).g,texture2D(tDiffuse,p-c*ab).b);
     col=aces(col*poz);float l=dot(col,vec3(.2126,.7152,.0722));
     vec3 dis=mix(vec3(.80,.94,1.22),vec3(1.10,1.02,.90),smoothstep(.04,.6,l)),icr=mix(vec3(.94,.95,1.06),vec3(1.07,1.01,.90),smoothstep(.03,.5,l));
-    col*=mix(dis,icr,ic);l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,mix(1.12,1.1,ic));col=mix(col,col*col*(3.-2.*col),.28);
+    dis=mix(dis,mix(vec3(.95,.98,1.07),vec3(1.05,1.01,.94),smoothstep(.05,.7,l)),gun);col*=mix(dis,icr,ic);l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,mix(1.12,1.1,ic));col=mix(col,col*col*(3.-2.*col),.28);
     col=mix(col,vec3(l)*vec3(.8,1.15,.55),zehir*.55);
-    col*=1.-smoothstep(.16,.62,r)*.62;col=mix(col,vec3(.55,.02,.02)*(l+.35),smoothstep(.1,.42,r)*tehlike*.8);
+    col*=1.-smoothstep(.16,.62,r)*mix(.62,.3,gun);col=mix(col,vec3(.55,.02,.02)*(l+.35),smoothstep(.1,.42,r)*tehlike*.8);
     col*=1.-ke*.5*(1.-smoothstep(0.,.09,hd));col=pow(max(col,0.),vec3(1./2.2));col+=(h(u*900.+fract(t))-.5)*.018;gl_FragColor=vec4(col*(1.-karart),1.);}`
 };
 export class Boru {

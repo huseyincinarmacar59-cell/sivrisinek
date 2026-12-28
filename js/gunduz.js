@@ -1,0 +1,59 @@
+// Gündüz: güneş, gölge, bahçe çayı, kaldırımdakiler, çiçek, yumurta birikintileri, kuş, örümcek ağı
+import * as T from 'three';
+import {malzeme, model, isikHavuzu, Insaat} from './dunya.js?v=6';
+import {ses} from './ses.js?v=6';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
+export const GUNES = V(-.45, .95, .62).normalize(), AY = V(-.45, .55, .62).normalize();
+
+/* Işın kutuya ya da ağaca çarpıyorsa oradaki sinek gölgededir */
+const kutuKes = (p, d, b) => { let a = 0, z = 60; for (let i = 0; i < 3; i++) { const o = p.getComponent(i), k = d.getComponent(i), t1 = (b[i] - o) / k, t2 = (b[i + 3] - o) / k; a = Math.max(a, Math.min(t1, t2)); z = Math.min(z, Math.max(t1, t2)); } return a < z; };
+export const golgede = (p, s) => s.golgelik.some(b => kutuKes(p, GUNES, b)) || s.tac.some(([c, r]) => { const q = c.clone().sub(p), t = q.dot(GUNES); return t > 0 && q.addScaledVector(GUNES, -t).length() < r; });
+
+export class Gunduz {
+  constructor(sahne) { this.sahne = sahne; this.g = new T.Group(); sahne.add(this.g); this.g.visible = false; this.kusKur(); this.orumcekKur(); }
+  /* Sokağa göre kurulan şeyler */
+  async kur(sokak, evler) {
+    this.sokak = sokak; if (this.y) this.g.remove(this.y); const y = this.y = new T.Group(); this.g.add(y); const K = malzeme(); this.cicek = []; this.su = []; this.ag = [];
+    // yumurta birikintileri: bir kısmı gölgede, bir kısmı güneşte
+    const sm = this.sm ??= new T.MeshStandardMaterial({color: 0x26313a, roughness: .04, transparent: true, opacity: .82, envMapIntensity: 1.6}), ym = this.ym ??= new T.MeshStandardMaterial({color: 0x1b1712, roughness: .5});
+    for (const [x, z, h] of [[-24.6, 7.2, .125], [-15.4, 5.2, .1], [-4.6, 15.2, .125], [4.4, 6.75, .125], [13.2, 4.9, .1], [19.4, 15.3, .125], [30, 7.1, .125]]) { const sh = new T.Shape(); for (let i = 0; i <= 26; i++) { const a = i / 26 * Math.PI * 2, r = .3 + .05 * Math.sin(a * 3 + x) + .035 * Math.sin(a * 5 + z); i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r * .75) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r * .75); } const m = new T.Mesh(new T.ShapeGeometry(sh), sm); m.rotation.x = -Math.PI / 2; m.position.set(x, h + .012, z); m.receiveShadow = true; y.add(m); const e = new T.InstancedMesh(new T.CapsuleGeometry(.0022, .007, 3, 8), ym, 40), q = new T.Matrix4(); for (let i = 0; i < 40; i++) e.setMatrixAt(i, q.makeTranslation((i % 8 - 3.5) * .005, .006, (Math.floor(i / 8) - 2) * .005)); e.position.set(x, h + .012, z); e.visible = false; y.add(e); this.su.push({p: V(x, h, z), m, e, su: 1, yum: -1, golge: golgede(V(x, h + .05, z), sokak)}); }
+    // ağlar: bahçe duvarlarının arasındaki kestirmelerde
+    for (const x of [-28, -14, 14, 28].filter((_, i) => i % 2 == (evler[0].seviye % 2))) { const m = new T.Mesh(new T.PlaneGeometry(.86, 1.0), this.agM ??= this.agDoku()); m.position.set(x, .62, 6.05); y.add(m); this.ag.push({p: m.position, m, var: true}); }
+    // bahçe masası
+    const orta = evler[3] ?? evler[0], bx = this.bx = orta.x - 3.3, bz = this.bz = 4.75, B = new Insaat(); B.kati(K.ahsap, new T.CylinderGeometry(.42, .42, .035, 30), bx, .8, bz); B.ekle(K.demir, new T.CylinderGeometry(.03, .03, .7, 12), bx, .45, bz); B.ekle(K.demir, new T.CylinderGeometry(.24, .26, .03, 24), bx, .11, bz);
+    for (const [a, b] of [[-.2, .12], [.22, .08], [.02, -.22]]) { B.ekle(K.porselen, new T.CylinderGeometry(.05, .04, .01, 20), bx + a, .823, bz + b); B.ekle(K.cay, new T.CylinderGeometry(.021, .018, .06, 16), bx + a, .86, bz + b); } B.ekle(K.metal, new T.SphereGeometry(.08, 20, 14), bx, .9, bz + .02); B.ekle(K.metal, new T.CylinderGeometry(.012, .02, .05, 10), bx, .99, bz + .02); B.bitir(y); this.masa = [bx - .42, .78, bz - .42, bx + .42, .83, bz + .42];
+    const s = await model('sandalye'), v = await model('vazo'); if (this.y != y) return;
+    this.yer = [[-.86, 0, Math.PI / 2], [.86, 0, -Math.PI / 2], [0, -.84, 0]].map(([a, b, r]) => ({p: V(bx + a, .09, bz + b), ry: r})); for (const q of this.yer) { const c = s.scene.clone(true); c.position.copy(q.p).add(V(-Math.sin(q.ry) * .1, 0, -Math.cos(q.ry) * .1)); c.rotation.y = q.ry; c.traverse(m => m.castShadow = m.receiveShadow = true); y.add(c); }
+    // çiçekler: vazodaki çiçeğin camı çıkarılmış hali
+    for (const e of evler) for (const [a, b] of [[-3.3, 3.95], [-.1, 4.0]]) { const c = v.scene.clone(true); c.traverse(m => { if (m.isMesh && (m.material.transparent || m.material.transmission > 0 || /glass|vase/i.test(m.material.name + m.name))) m.visible = false; else if (m.isMesh) m.castShadow = true; }); c.scale.setScalar(2.9); c.position.set(e.x + a, .09, b); c.rotation.y = a * 9; y.add(c); this.cicek.push({c, p: V(e.x + a + .1, .5, b), dolu: true}); }
+  }
+  agDoku() { const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.scale(2, 2); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1; const O = 256, N = 14, r = i => 235 + 22 * Math.sin(i * 2.3); for (let i = 0; i < N; i++) { const a = i / N * 6.283; x.beginPath(); x.moveTo(O, O); x.lineTo(O + Math.cos(a) * r(i), O + Math.sin(a) * r(i)); x.stroke(); } x.lineWidth = .7; for (let k = 1; k < 15; k++) { x.beginPath(); for (let i = 0; i <= N; i++) { const a = i / N * 6.283, q = r(i % N) * k / 15.5; if (!i) x.moveTo(O + Math.cos(a) * q, O + Math.sin(a) * q); else { const b = (i - .5) / N * 6.283, u = (r(i % N) + r((i + N - 1) % N)) / 2 * k / 15.5 * .93; x.quadraticCurveTo(O + Math.cos(b) * u, O + Math.sin(b) * u, O + Math.cos(a) * q, O + Math.sin(a) * q); } } x.stroke(); } return new T.MeshStandardMaterial({map: new T.CanvasTexture(c), transparent: true, side: 2, depthWrite: false, roughness: .3, emissive: 0xffffff, emissiveIntensity: .12}); }
+  kusKur() {
+    const g = this.kus = new T.Group(), m = (c, r = .55) => new T.MeshStandardMaterial({color: c, roughness: r, side: 2}), koyu = m(0x1c2740, .4), ak = m(0xe9e0d0, .8), kizil = m(0x9a4326, .7);
+    const e = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const q = new T.Mesh(geo, mat); q.position.set(x, y, z); q.scale.set(sx, sy, sz); q.castShadow = true; g.add(q); return q; }; const k = new T.SphereGeometry(1, 24, 18);
+    e(k, koyu, 0, 0, 0, .042, .038, .085); e(k, ak, 0, -.012, .004, .036, .032, .072); e(k, koyu, 0, .014, .083, .03, .028, .034); e(k, kizil, 0, .002, .094, .021, .018, .022); e(new T.ConeGeometry(.007, .024, 8).rotateX(Math.PI / 2), m(0x15151a), 0, .012, .124); for (const s of [-1, 1]) e(k, m(0x050505, .1), s * .022, .02, .098, .0045, .0045, .0045);
+    const kn = new T.Shape(); kn.moveTo(0, .035); kn.quadraticCurveTo(.1, .055, .15, .03); kn.quadraticCurveTo(.22, .005, .275, -.065); kn.quadraticCurveTo(.18, -.045, .12, -.04); kn.quadraticCurveTo(.05, -.045, 0, -.035); const kg = new T.ShapeGeometry(kn, 10).rotateX(Math.PI / 2); this.kan = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .026, .014, .01); const q = new T.Mesh(kg, koyu); q.scale.x = s; q.castShadow = true; p.add(q); g.add(p); return p; });
+    const kr = new T.Shape(); kr.moveTo(-.016, 0); kr.lineTo(-.045, -.15); kr.lineTo(-.008, -.055); kr.lineTo(.008, -.055); kr.lineTo(.045, -.15); kr.lineTo(.016, 0); const t = new T.Mesh(new T.ShapeGeometry(kr).rotateX(Math.PI / 2), koyu); t.position.set(0, .008, -.07); g.add(t); g.visible = false; g.scale.setScalar(1.35); this.sahne.add(g); this.ks = {d: 'yok', t: 0, yuksek: 0, v: V()};
+  }
+  orumcekKur() {
+    const g = this.or = new T.Group(), k = new T.MeshStandardMaterial({color: 0x2b1d14, roughness: .75}), a = new T.MeshStandardMaterial({color: 0x6a4a2c, roughness: .8}), s = new T.SphereGeometry(1, 20, 16); const e = (m, x, y, z, r) => { const q = new T.Mesh(s, m); q.position.set(x, y, z); q.scale.set(...r); g.add(q); }; e(a, 0, 0, -.017, [.0125, .0115, .0165]); e(k, 0, .003, -.014, [.009, .0105, .012]); e(k, 0, 0, .004, [.0075, .0062, .0085]); const gz = new T.MeshStandardMaterial({color: 0x000000, roughness: .05}); for (const [x, y] of [[-.0025, .003], [.0025, .003], [-.0045, .0015], [.0045, .0015]]) e(gz, x, y, .0115, [.0013, .0013, .0013]);
+    this.bac = []; for (const y of [-1, 1]) for (let i = 0; i < 4; i++) { const b = new T.Group(), q = (i - 1.5) * .55; b.position.set(y * .005, 0, .004 - i * .002); b.rotation.y = y * q * .9; const c = new T.CatmullRomCurve3([V(), V(y * .013, .012, 0), V(y * .025, .008, 0), V(y * .037, -.007, 0)]); b.add(new T.Mesh(new T.TubeGeometry(c, 12, .0009, 6), k)); g.add(b); this.bac.push([b, b.rotation.y, i, y]); } g.visible = false; this.sahne.add(g);
+  }
+  sifirla() { for (const s of this.su ?? []) { s.su = 1; s.yum = -1; s.e.visible = false; s.m.scale.setScalar(1); s.m.visible = true; } for (const c of this.cicek ?? []) { c.dolu = true; c.c.scale.setScalar(2.9); } for (const a of this.ag ?? []) { a.var = true; a.m.visible = true; } this.ks.d = 'yok'; this.ks.yuksek = 0; this.kus.visible = this.or.visible = false; }
+  /* o: {p, v, icerde, oyun} → olaylar */
+  guncelle(dt, t, o) {
+    const ol = []; for (const s of this.su) { if (s.su <= 0) continue; s.su -= dt / (s.golge ? 220 : 42); const k = Math.max(0, s.su) ** .5; s.m.scale.setScalar(.25 + .75 * k); if (s.yum >= 0) { s.yum += dt / 55; if (s.yum >= 1) { s.yum = -1; s.e.visible = false; ol.push('catladi'); } } if (s.su <= 0) { s.m.visible = false; if (s.yum >= 0) { s.yum = -1; s.e.visible = false; ol.push('kurudu'); } } }
+    for (const c of this.cicek) if (c.dolu && c.p.distanceTo(o.p) < .24 && o.oyun) { c.dolu = false; c.c.scale.setScalar(2.1); ol.push('oz'); }
+    // kuş: yüksekte oyalananı görür, süzülür, dalar; saçak ya da ağaç altına inince bırakır
+    const k = this.ks, g = this.kus, ort = o.icerde || this.sokak.tac.some(([c, r]) => c.distanceTo(o.p) < r + .2) || o.p.y < 1.5; k.yuksek = o.oyun && !ort && o.p.y > 3.1 ? k.yuksek + dt : Math.max(0, k.yuksek - dt * 1.5);
+    if (k.d == 'yok' && k.yuksek > 3.5) { k.d = 'don'; k.t = 0; g.visible = true; k.a = Math.random() * 6; ses.kus(); }
+    if (k.d == 'don') { k.t += dt; k.a += dt * 1.1; ol.tehlike = .8; const h = V(o.p.x + Math.cos(k.a) * 6, 8.5 - k.t * .5, o.p.z + Math.sin(k.a) * 6); k.v.copy(h).sub(k.t < .1 ? h.clone().add(V(-1, 0, 0)) : g.position).multiplyScalar(1 / Math.max(dt, .008)); g.position.copy(h); if (k.t > 2.6) { if (ort) { k.d = 'git'; k.t = 0; } else { k.d = 'dal'; k.t = 0; k.v.copy(o.p).sub(g.position).setLength(4); ses.savur(); ses.kus(); } } }
+    else if (k.d == 'dal') { k.t += dt; const ist = o.p.clone().sub(g.position), u = ist.length(); k.v.lerp(ist.setLength(5.6), 1 - Math.exp(-dt * 2.1)); g.position.addScaledVector(k.v, dt); ol.tehlike = kis(1.25 - u / 6, 0, 1); if (u < .17 && o.oyun) { ol.push('yakaladi'); k.d = 'git'; k.t = 0; } else if (ort || k.t > 7) { k.d = 'git'; k.t = 0; k.yuksek = -8; } g.position.y = Math.max(.4, g.position.y); }
+    else if (k.d == 'git') { k.t += dt; k.v.lerp(V(5, 4, -2), dt * 2); g.position.addScaledVector(k.v, dt); if (k.t > 4) { k.d = 'yok'; g.visible = false; } }
+    if (g.visible) { g.lookAt(g.position.clone().add(k.v)); const f = k.d == 'dal' ? .35 + Math.sin(t * 13) * .4 : Math.sin(t * (k.d == 'don' ? 9 : 17)) * .75; this.kan[0].rotation.z = -f - .1; this.kan[1].rotation.z = f + .1; }
+    if (o.oyun) for (const a of this.ag) if (a.var && Math.abs(o.p.z - a.p.z) < .035 && Math.abs(o.p.x - a.p.x) < .37 && Math.abs(o.p.y - a.p.y) < .43) ol.push({ag: a});
+    return ol;
+  }
+  /* Ağa takılınca örümcek köşeden gelir. n: 0..1 yaklaşma */
+  orumcekGel(a, p, n, t) { const g = this.or, k = V(a.p.x + .36, a.p.y + .42, a.p.z + .012), h = p.clone().setZ(a.p.z + .012), y = h.clone().sub(k).normalize(); g.visible = true; g.position.copy(k).lerp(h.addScaledVector(y, -.02), n); g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V().crossVectors(V(0, 0, 1), y), V(0, 0, 1), y)); for (const [b, r, i, s] of this.bac) b.rotation.y = r + Math.sin(t * 16 + i * 1.7 + s) * .22; }
+}

@@ -14,7 +14,7 @@ button.ana{background:var(--kan);color:#fff}
 [hidden]{display:none!important}
 </style></head><body>
 <style>#oy{position:fixed;inset:0;width:100%;height:100%;z-index:50;background:#0a0b10;transition:opacity .3s ease-out;touch-action:none}</style>
-<script src="js/oyala.js?v=5"></script><script>oyala.basla()</script>
+<script src="js/oyala.js?v=6"></script><script>oyala.basla()</script>
 <canvas id="c" tabindex="0" aria-label="Oyun ekranı"></canvas>
 <style>
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,rgba(5,6,10,.72),rgba(5,6,10,.12) 48%,transparent 62%)}
@@ -62,7 +62,7 @@ body.dok #ipucu{bottom:240px;font-size:15px}body.dok #sag button{min-width:44px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(prefers-reduced-transparency:reduce){.cam,.pan>div{background:#14161c;backdrop-filter:none}}
 </style>
 
-<section class="pan" id="yuva" hidden><div class="cam"><h2>Yuva</h2><p id="yuvaP"></p><div class="sec" id="sekme"><button data-s="gelistir">Geliştir</button><button data-s="gorev">Görevler</button><button data-s="defter">Defter</button></div><div id="yuvaL"></div><div class="alt"><button class="ana" id="yuvaK">Avlanmaya çık</button><button id="yuvaS">Geceyi bitir</button></div></div></section>
+<section class="pan" id="yuva" hidden><div class="cam"><h2>Yuva</h2><p id="yuvaP"></p><div class="sec" id="sekme"><button data-s="gelistir">Geliştir</button><button data-s="gorev">Görevler</button><button data-s="suru">Sürü</button><button data-s="defter">Defter</button></div><div id="yuvaL"></div><div class="alt"><button class="ana" id="yuvaK">Avlanmaya çık</button><button id="yuvaS">Geceyi bitir</button></div></div></section>
 <style>
 #sekme{margin-bottom:6px}#sekme button{flex:1;min-height:44px}#yuvaL{max-height:min(calc(100vh - 262px),400px);overflow:auto;touch-action:pan-y}#yuvaL h3{font-size:17px;margin:14px 0 6px}
 .gor{list-style:none;padding:0}.gor li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(128,128,128,.28)}.gor li:first-child{border:0}.gor .ok{opacity:.55;text-decoration:line-through}
@@ -70,17 +70,17 @@ body.dok #ipucu{bottom:240px;font-size:15px}body.dok #sag button{min-width:44px}
 .kisi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.1)}.kisi small{grid-column:1/-1;font-size:14px;color:#bdb7ac}
 #gazete{background:rgba(4,5,9,.66)}#gazete>article{width:min(600px,100%);background:#ece4d2 radial-gradient(circle at 30% 10%,#f5efe0,transparent 60%);color:#1d1a16;padding:clamp(16px,4vw,30px);border-radius:4px;box-shadow:0 24px 70px #000a;transform:rotate(-.6deg);font-family:Georgia,"Times New Roman",serif}
 #gazete header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double #1d1a16;padding-bottom:6px;gap:12px}#gazete header b{font-size:clamp(20px,4.4vw,28px);letter-spacing:-.02em}#gazete header span{font-size:13px;text-align:right}
-#gzB{font-size:clamp(27px,6vw,42px);line-height:1.04;letter-spacing:-.025em;margin:12px 0;text-wrap:balance}#gzF canvas{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.25) sepia(.25)}#gzA{color:#2c2822;margin:10px 0 2px}#gzD{color:#8d1119;font-weight:700;margin:2px 0 8px}#gzG{font-size:16px;margin-top:10px}#gzG:empty,#gzD:empty{display:none}#gzG .gor li{padding:6px 0}#gzK{width:100%;margin-top:14px;font-family:-apple-system,system-ui,sans-serif}
+#gzB{font-size:clamp(27px,6vw,42px);line-height:1.04;letter-spacing:-.025em;margin:12px 0;text-wrap:balance}#gzF canvas{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.25) sepia(.25)}#gzA{color:#2c2822;margin:10px 0 2px}#gzD{color:#8d1119;font-weight:700;margin:2px 0 8px}#gzG{font-size:16px;margin-top:10px}#gzG:empty,#gzD:empty{display:none}#gzG .gor li{padding:6px 0}.gzS{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.gzS button{flex:1 1 170px;font-family:-apple-system,system-ui,sans-serif}#gzK2{background:#1d1a16;color:#f4efe6}
 @media(max-height:560px){#gzF canvas{max-height:34vh;object-fit:cover}}
 </style>
-<section class="pan" id="gazete" hidden><article><header><b>Sokak Postası</b><span id="gzU"></span></header><h2 id="gzB"></h2><div id="gzF"></div><p id="gzA"></p><p id="gzD"></p><div id="gzG"></div><button class="ana" id="gzK"></button></article></section>
+<section class="pan" id="gazete" hidden><article><header><b>Sokak Postası</b><span id="gzU"></span></header><h2 id="gzB"></h2><div id="gzF"></div><p id="gzA"></p><p id="gzD"></p><div id="gzG"></div><div class="gzS"><button class="ana" id="gzK"></button><button id="gzK2" hidden></button></div></article></section>
 <section class="pan" id="olum" hidden><div class="cam"><h2 id="olB"></h2><p id="olP"></p><div class="alt"><button class="ana" id="olK">Devam et</button></div></div></section>
 <section class="pan" id="ayar" hidden><div class="cam"><h2 id="ayB">Ayarlar</h2>
 <div class="sr"><div><b>Kalite</b><small>Otomatik, akıcılığa göre kendisi ayarlar</small></div><div class="sec" id="kalite"><button data-k="oto">Oto</button><button data-k="yuksek">Yüksek</button><button data-k="dusuk">Düşük</button></div></div>
 <div class="sr"><div><b>Ses</b></div><button id="sesB">Açık</button></div>
 <div class="sr"><label for="has"><b>Bakış hassasiyeti</b></label><input id="has" type="range" min=".3" max="2.2" step=".05"></div>
 <div class="alt"><button class="ana" id="ayK">Oyuna dön</button><button id="sifir">İlerlemeyi sıfırla</button></div>
-<div id="kay">Modeller: Microsoft Rocketbox (MIT), Babylon.js, three.js. Khronos glTF Assets (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, küçültülüp düzenlendi): sivrisinek (Loïc Norgeot, Geoffrey Marchal, Sketchfab), koltuk, sandalye, lamba (Wayfair), diğer eşyalar ve araba (Eric Chadwick ve ekibi, Darmstadt Graphics Group). Asfalt: Poly Haven (CC0). Sesler: freesound.org, CC0 (jamesrodavidson, therabidfrog, rayjensen, Erik Pritzens, timgormly, kyles, life_interconnected, Mydo1, AlaskaRobotics, keithpeter). Yazı tipi: Outfit (OFL).</div></div></section>
+<div id="kay">Modeller: Microsoft Rocketbox (MIT), Babylon.js, three.js. Khronos glTF Assets (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, küçültülüp düzenlendi): sivrisinek (Loïc Norgeot, Geoffrey Marchal, Sketchfab), koltuk, sandalye, lamba (Wayfair), diğer eşyalar ve araba (Eric Chadwick ve ekibi, Darmstadt Graphics Group). Asfalt: Poly Haven (CC0). Sesler: freesound.org, CC0 (jamesrodavidson, therabidfrog, rayjensen, Erik Pritzens, timgormly, kyles, life_interconnected, Mydo1, AlaskaRobotics, keithpeter, urupin). Yazı tipi: Outfit (OFL).</div></div></section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/oyun.js?v=5"></script>
+<script type="module" src="js/oyun.js?v=6"></script>
 </body></html>

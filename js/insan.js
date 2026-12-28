@@ -1,10 +1,10 @@
 // İnsanlar: hazır taranmış model + hazır animasyon, üstüne kodla kol hareketi (tokat, raket, terlik, sprey)
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {model, doku} from './dunya.js?v=5';
-import {yama} from './efekt.js?v=5';
-import {ses} from './ses.js?v=5';
-import {KISI} from './hikaye.js?v=5';
+import {model, doku} from './dunya.js?v=6';
+import {yama} from './efekt.js?v=6';
+import {ses} from './ses.js?v=6';
+import {KISI} from './hikaye.js?v=6';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), sec = l => l[Math.floor(Math.random() * l.length)];
 const LAF = {
   tokat: ['Gel buraya gel!', 'Yine mi sen ya!', 'Bu sefer aldım seni.', 'Kaşındırdın be!'], iska: ['Hay ben senin...', 'Kendime vurdum ya!', 'Nereye gitti bu?', 'Uff, acıdı.'], av: ['Kalktım, bittin sen!', 'Raketi getirin!', 'Bu gece ya sen ya ben.'], sprey: ['Al sana ilaç!', 'Bunun kokusu üç gün çıkmaz.'], terlik: ['Terlik geliyor!', 'Anadan kalma yöntem!'], don: ['Gitti galiba...', 'Neyse, yarın bakarız.'], oldu: ['Oh be!', 'Aldım! Gördün mü?', 'Şimdi uyunur işte.']
@@ -19,7 +19,7 @@ export class Insan {
     this.mx = new T.AnimationMixer(m); this.kl = {}; for (const c of gltf.animations) { this.kl[c.name] = this.mx.clipAction(c); }
     this.anim = null; this.alarm = 0; this.kan = 25; this.kizgin = 0; this.durum = 'ev'; this.zaman = 0; this.vurus = null; this.agirlik = {L: 0, R: 0}; this.hedef = {L: V(), R: V()}; this.laf = null; this.bakis = 0;
     this.yerlestir(1); this.oyna(this.yatar ? 'idle' : 'sit', 0); this.mx.update(rnd(0, 2)); this.agirAv = 0;
-    if (this.yatar) { const k = this.kemik; for (const s of ['L', 'R']) { const a = k[s + 'EyeBlinkTop'], b = k[s + 'EyeBlinkBottom']; if (a && b) a.position.lerp(b.position, .8); } }
+    this.kapak = ['L', 'R'].map(s => { const a = this.kemik[s + 'EyeBlinkTop'], b = this.kemik[s + 'EyeBlinkBottom']; if (!a || !b) return null; a.userData.ac ??= a.position.clone(); return [a, a.userData.ac, a.userData.ac.clone().lerp(b.position, .8)]; }).filter(Boolean); this.goz(this.yatar);
     // eşyalar
     const mt = (c, r = .5, me = 0) => new T.MeshStandardMaterial({color: c, roughness: r, metalness: me});
     this.raket = new T.Group(); const sap = new T.Mesh(new T.CylinderGeometry(.014, .017, .24, 14), mt(0xd8e23a)); sap.position.y = .08; const cem = new T.Mesh(new T.TorusGeometry(.105, .009, 8, 40), mt(0xd8e23a)); cem.position.y = .32; cem.scale.y = 1.25; this.raket.add(sap, cem); this.telM = new T.MeshStandardMaterial({color: 0xaaaaaa, metalness: 1, roughness: .3, emissive: 0x58a0ff, emissiveIntensity: .25}); for (let i = -6; i <= 6; i++) { const x = i * .0155, l = Math.sqrt(Math.max(0, .0104 - x * x)); if (l > .01) { const a = new T.Mesh(new T.CylinderGeometry(.0006, .0006, l * 2.5, 4), this.telM); a.position.set(x, .32, 0); const b = new T.Mesh(new T.CylinderGeometry(.0006, .0006, l * 2, 4), this.telM); b.rotation.z = Math.PI / 2; b.position.set(0, .32 + x * 1.25, 0); this.raket.add(a, b); } } this.raket.visible = false; this.sahne.add(this.raket);
@@ -29,6 +29,10 @@ export class Insan {
   sil(s) { this.mx.stopAllAction(); s.remove(this.kok, this.raket, this.kutu, this.terlik); }
   oyna(ad, gecis = .4) { if (this.anim == ad) return; const y = this.kl[ad], e = this.kl[this.anim]; y.reset().play(); if (e) { e.crossFadeTo(y, gecis, false); } this.anim = ad; }
   yerlestir(t) { const k = this.kok; if (t >= 1) { k.position.copy(this.ev.p); k.rotation.set(this.yatar ? -Math.PI / 2 : 0, this.ev.ry, 0); } }
+  goz(kapali) { for (const [a, ac, ka] of this.kapak) a.position.copy(kapali ? ka : ac); }
+  /* Gündüz dışarı: 'cay' oturur, 'yol' kaldırımda yürür, 'ic' evde uyanık kalır */
+  disariAl(tip, y) { this.gece0 ??= {ev: this.ev, yatar: this.yatar}; this.disarda = tip == 'ic' ? null : tip; this.vurus = null; this.alarm = this.kizgin = 0; this.durum = 'ev'; this.laf = null; this.agirlik.L = this.agirlik.R = 0; this.terlik.visible = false; if (tip != 'ic') { this.ev = {p: y.p.clone(), ry: y.ry}; this.yatar = false; } this.yon = y?.yon ?? 0; this.dur = 0; this.goz(false); this.yerlestir(1); this.oyna(tip == 'yol' ? 'walk' : 'sit', 0); this.kok.updateMatrixWorld(true); }
+  iceriAl() { if (!this.gece0) return; this.ev = this.gece0.ev; this.yatar = this.gece0.yatar; this.gece0 = this.disarda = null; this.vurus = null; this.alarm = this.kizgin = 0; this.durum = 'ev'; this.agirlik.L = this.agirlik.R = 0; this.goz(this.yatar); this.yerlestir(1); this.oyna(this.yatar ? 'idle' : 'sit', 0); }
   konus() { this.laf = {t: this.kisi.laf, s: 4.2}; }
   kp(ad, v = V()) { return v.setFromMatrixPosition(this.kemik[ad].matrixWorld); }
   soyle(tur) { this.laf = {t: sec(LAF[tur]), s: 2.6}; }
@@ -68,17 +72,18 @@ export class Insan {
 
   /* o: {p, v, ucuyor, kondu(konma kaydı|null), emiyor, sessiz, suru, icerde} → olay döndürür */
   guncelle(dt, o) {
-    const olay = []; this.zaman += dt; if (this.laf && (this.laf.s -= dt) <= 0) this.laf = null; if (!o.emiyor) this.kan = Math.min(25, this.kan + dt * .12);
+    const olay = []; this.zaman += dt; if (this.laf && (this.laf.s -= dt) <= 0) this.laf = null; if (!o.emiyor) this.kan = Math.min(o.kanMax ?? 25, this.kan + dt * .12);
     const uyanik = !this.yatar || this.durum != 'ev', bas = this.kp('Head'), ud = bas.distanceTo(o.p), bende = o.kondu?.insan == this;
     // fark etme: vızıltı kulağa yaklaştıkça, ısırık her zaman
-    const kiz = (this.sadeceEl ? 1 : 1.15) * (1 + (this.seviye - 1) * .12), yum = 1 - o.suru * .025; let art = 0;
+    const kiz = (this.sadeceEl ? 1 : 1.15) * Math.min(2.6, 1 + (this.seviye - 1) * .12) * (o.gun ? 1.35 : 1), yum = 1 - o.suru * .025; let art = 0;
 // saniyede dolan pay: yanında uçmak 1/20, hızlı uçmak 1/10, damardan emmek 1/20, ıskalamak 1/9 (ön kol, kolay ev)
     if (o.icerde && o.ucuyor) art += (.004 + o.v * .0385) * T.MathUtils.clamp((1.1 - ud) / .6, 0, 1) * (1 - o.sessiz * .14);
     if (bende) art += (o.emiyor ? (o.damar ? .059 : .125) * o.risk : .01) * (1 - o.sessiz * .1); this.alarm += art * kiz * yum * dt; if (!bende && art < .005) this.alarm -= dt * .27; this.alarm = Math.max(0, this.alarm) + (o.batis && bende ? .04 : 0);
     if (this.alarm >= 1 && !this.vurus && this.durum != 'gecis' && o.icerde && ud < 2.6) {
       this.alarm = 0; olay.push('tepki'); this.kizgin++; const k = this.kizgin;
-      if (this.sadeceEl || k % 3 == 1 || ud < .7 && k % 3 != 0) this.tokatla(o, bende); else if (this.kind == 'raket' && k % 3 == 2) this.terlikAt(o); else if (this.durum == 'ev') this.kalk(olay);
+      if (this.sadeceEl || this.disarda || k % 3 == 1 || ud < .7 && k % 3 != 0) this.tokatla(o, bende); else if (this.kind == 'raket' && k % 3 == 2) this.terlikAt(o); else if (this.durum == 'ev') this.kalk(olay);
     }
+    if (this.disarda == 'yol') { this.dur = this.vurus ? 1.2 : Math.max(0, this.dur - dt); if (this.dur > 0) this.oyna('idle', .25); else { this.oyna('walk', .3); const k = this.kok; k.position.x += this.yon * 1.18 * dt; if (Math.abs(k.position.x) > 38) { this.yon = -Math.sign(k.position.x); } k.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(0, this.yon * Math.PI / 2, 0)), Math.min(1, dt * 3)); } }
     // ayakta av
     if (this.durum == 'av') this.avla(dt, o, olay);
     if (this.durum == 'gecis') { const g = this.gc; g.t += dt / g.s; const k = g.t >= 1 ? 1 : g.t * g.t * (3 - 2 * g.t); this.kok.position.lerpVectors(g.p0, g.p1, k); this.kok.position.y += Math.sin(k * Math.PI) * .06; this.kok.quaternion.slerpQuaternions(g.q0, g.q1, k); if (g.t >= 1) { this.durum = g.son; if (g.son == 'ev') { this.kizgin = 0; this.alarm = 0; } } }
@@ -91,7 +96,7 @@ export class Insan {
     this.kok.updateMatrixWorld(true); this.esya(dt, o, olay); return olay;
   }
   el(o, bende) { if (bende) { const k = o.kondu.m.skeleton.bones, a = o.kondu, n = k[a.m.geometry.attributes.skinIndex.getComponent(a.i[0], 0)].name; if (/_L_/.test(n) && /Arm|arm|Hand|Finger/.test(n)) return 'R'; if (/_R_/.test(n) && /Arm|arm|Hand|Finger/.test(n)) return 'L'; } return this.kp('L_UpperArm').distanceTo(o.p) < this.kp('R_UpperArm').distanceTo(o.p) ? 'L' : 'R'; }
-  tokatla(o, bende) { const y = this.el(o, bende); this.vurus = {tip: 'el', y, t: 0, kur: this.sadeceEl ? .85 : .72, p: o.p.clone(), r: .1, vurdu: 0}; if (Math.random() < .5) this.soyle('tokat'); ses.savur(); }
+  tokatla(o, bende) { this.ref = 1 + (o.refleks ?? 0) * .045; const y = this.el(o, bende); this.vurus = {tip: 'el', y, t: 0, kur: (this.sadeceEl ? .85 : .72) * this.ref, p: o.p.clone(), r: .1, vurdu: 0}; if (Math.random() < .5) this.soyle('tokat'); ses.savur(); }
   terlikAt(o) { this.vurus = {tip: 'terlik', y: 'R', t: 0, kur: .75, p: o.p.clone(), vurdu: 0}; this.terlik.visible = true; this.terlikV = null; this.soyle('terlik'); }
   kalk(olay) { this.durum = 'gecis'; this.gc = {t: 0, s: 1.5, p0: this.kok.position.clone(), q0: this.kok.quaternion.clone(), p1: this.ayakta.clone(), q1: new T.Quaternion(), son: 'av'}; this.oyna('idle', 1); this.avT = 15 + this.seviye * 2; this.kayip = 0; this.bekle = 1; this.soyle(this.kind == 'sprey' ? 'sprey' : 'av'); olay.push('isik'); }
   yat(olay) { this.durum = 'gecis'; const q = new T.Quaternion().setFromEuler(new T.Euler(this.yatar ? -Math.PI / 2 : 0, this.ev.ry, 0)); this.gc = {t: 0, s: 1.6, p0: this.kok.position.clone(), q0: this.kok.quaternion.clone(), p1: this.ev.p.clone(), q1: q, son: 'ev'}; this.oyna(this.yatar ? 'idle' : 'sit', 1); this.soyle('don'); olay.push('sondur'); }
@@ -100,7 +105,7 @@ export class Insan {
     const k = this.kok, a = this.alan, hx = T.MathUtils.clamp(o.p.x, a[0], a[1]), hz = T.MathUtils.clamp(o.p.z, a[2], a[3]), dx = hx - k.position.x, dz = hz - k.position.z, d = Math.hypot(dx, dz), yak = Math.hypot(o.p.x - k.position.x, o.p.z - k.position.z);
     const ac = Math.atan2(o.p.x - k.position.x, o.p.z - k.position.z); k.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(0, ac, 0)), Math.min(1, dt * 4));
     if (o.icerde && d > .12 && yak > .55 && !this.vurus) { this.ad = (this.ad ?? 0) + dt; if (this.ad > .53) { this.ad = 0; ses.adim(k.position); } const h = Math.min(d, (.95 + this.seviye * .06) * dt); k.position.x += dx / d * h; k.position.z += dz / d * h; this.oyna('walk', .3); } else this.oyna('idle', .3); k.position.y += (.165 - k.position.y) * Math.min(1, dt * 6);
-    this.bekle -= dt; if (o.icerde && this.bekle < 0 && !this.vurus && yak < (this.kind == 'sprey' ? 1.8 : 1.25)) { this.bekle = rnd(1.0, 1.9); this.vurus = {tip: this.kind, y: 'R', t: 0, kur: this.kind == 'sprey' ? .6 : .5, p: o.p.clone(), vurdu: 0}; if (this.kind == 'raket') ses.savur(); }
+    this.bekle -= dt; if (o.icerde && this.bekle < 0 && !this.vurus && yak < (this.kind == 'sprey' ? 1.8 : 1.25)) { this.bekle = rnd(1.0, 1.9); this.vurus = {tip: this.kind, y: 'R', t: 0, kur: (this.kind == 'sprey' ? .6 : .5) * (1 + (o.refleks ?? 0) * .045), p: o.p.clone(), vurdu: 0}; if (this.kind == 'raket') ses.savur(); }
   }
   vurusIsle(dt, o, olay, bende) {
     const v = this.vurus, w = this.agirlik; const av = this.durum == 'av';
@@ -129,8 +134,8 @@ export class Insan {
   }
 }
 export async function insanKur(ev, sahne) {
-  const t = ev.tema, kisi = KISI[ev.seviye][t], g = await model('insan' + kisi.model), x = ev.x;
-  return new Insan(g, {sahne, kisi, seviye: ev.seviye, sadeceEl: t == 'salon' && ev.seviye == 1, kind: t == 'mutfak' ? 'sprey' : 'raket', yatar: t == 'yatak',
+  const t = ev.tema, kisi = KISI[ev.bolum][ev.ad], g = await model('insan' + kisi.model), x = ev.x;
+  return new Insan(g, {sahne, kisi, seviye: ev.seviye, sadeceEl: ev.ad == 'salon' && ev.seviye == 1, kind: t == 'mutfak' ? 'sprey' : 'raket', yatar: t == 'yatak',
     ev: t == 'salon' ? {p: V(x + 2.42, .16, -.32), ry: -Math.PI / 2} : t == 'yatak' ? {p: V(x + 1.32, .16 + .69, -1.33), ry: 0} : {p: V(x + 1.0, .16, -.02), ry: 0},
     ayakta: t == 'yatak' ? V(x + 2.35, .165, -.2) : t == 'salon' ? V(x + 1.5, .165, 1.35) : V(x - .6, .165, -.5), alan: t == 'yatak' ? [x - 2.3, x + 2.4, -.1, 2.7] : t == 'salon' ? [x - 2.2, x + 1.8, 1.0, 2.7] : [x - 2.4, x - .1, -1.9, 2.6]});
 }
