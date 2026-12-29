@@ -1,10 +1,10 @@
 // İnsanlar: hazır taranmış model + hazır animasyon, üstüne kodla kol hareketi (tokat, raket, terlik, sprey)
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {model, doku} from './dunya.js?v=7';
-import {yama} from './efekt.js?v=7';
-import {ses} from './ses.js?v=7';
-import {KISI} from './hikaye.js?v=7';
+import {model, doku} from './dunya.js?v=8';
+import {yama} from './efekt.js?v=8';
+import {ses} from './ses.js?v=8';
+import {KISI} from './hikaye.js?v=8';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), sec = l => l[Math.floor(Math.random() * l.length)];
 const LAF = {
   tokat: ['Gel buraya gel!', 'Yine mi sen ya!', 'Bu sefer aldım seni.', 'Kaşındırdın be!'], iska: ['Hay ben senin...', 'Kendime vurdum ya!', 'Nereye gitti bu?', 'Uff, acıdı.'], av: ['Kalktım, bittin sen!', 'Raketi getirin!', 'Bu gece ya sen ya ben.'], sprey: ['Al sana ilaç!', 'Bunun kokusu üç gün çıkmaz.'], terlik: ['Terlik geliyor!', 'Anadan kalma yöntem!'], don: ['Gitti galiba...', 'Neyse, yarın bakarız.'], oldu: ['Oh be!', 'Aldım! Gördün mü?', 'Şimdi uyunur işte.']
@@ -32,7 +32,7 @@ export class Insan {
   goz(kapali) { for (const [a, ac, ka] of this.kapak) a.position.copy(kapali ? ka : ac); }
   /* Gündüz dışarı: 'cay' oturur, 'yol' kaldırımda yürür, 'ic' evde uyanık kalır */
   disariAl(tip, y) { this.gece0 ??= {ev: this.ev, yatar: this.yatar}; this.disarda = tip == 'ic' ? null : tip; this.vurus = null; this.alarm = this.kizgin = 0; this.durum = 'ev'; this.laf = null; this.agirlik.L = this.agirlik.R = 0; this.terlik.visible = false; if (tip != 'ic') { this.ev = {p: y.p.clone(), ry: y.ry}; this.yatar = false; } this.yon = y?.yon ?? 0; this.dur = 0; this.goz(false); this.yerlestir(1); this.oyna(tip == 'yol' ? 'walk' : 'sit', 0); this.kok.updateMatrixWorld(true); }
-  iceriAl() { if (!this.gece0) return; this.ev = this.gece0.ev; this.yatar = this.gece0.yatar; this.gece0 = this.disarda = null; this.vurus = null; this.alarm = this.kizgin = 0; this.durum = 'ev'; this.agirlik.L = this.agirlik.R = 0; this.goz(this.yatar); this.yerlestir(1); this.oyna(this.yatar ? 'idle' : 'sit', 0); }
+  iceriAl() { if (!this.gece0) return; this.ev = this.gece0.ev; this.yatar = this.gece0.yatar; this.gece0 = this.disarda = null; this.vurus = null; this.alarm = this.kizgin = 0; this.durum = 'ev'; this.agirlik.L = this.agirlik.R = 0; this.goz(this.yatar); this.yerlestir(1); this.oyna(this.yatar ? 'idle' : 'sit', 0); this.kok.updateMatrixWorld(true); }
   konus() { this.laf = {t: this.kisi.laf, s: 4.2}; }
   kp(ad, v = V()) { return v.setFromMatrixPosition(this.kemik[ad].matrixWorld); }
   soyle(tur) { this.laf = {t: sec(LAF[tur]), s: 2.6}; }

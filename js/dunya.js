@@ -3,7 +3,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {yama, Yansima} from './efekt.js?v=7';
+import {yama, Yansima} from './efekt.js?v=8';
 
 // GLTFLoader dokuları <img> ile açsın diye (sandbox'ta blob fetch kapalı olabilir)
 try { window.createImageBitmap = undefined; } catch {}
@@ -247,7 +247,7 @@ export function sokakKur(sahne, evler, rnd, zaman) {
   for (let i = -5; i <= 5; i++) { const h = 6 + Math.floor(rnd() * 3) * 3; out.golgelik.push([i * 10 - 4.6, 0, 17, i * 10 + 4.6, h, 24]); const m = pbr('siva', 3, {color: cepheler[Math.floor(rnd() * 5)], roughness: .95}); B.ekle(m, kutu(9.2, h, 7), i * 10, h / 2, 20.5); B.ekle(K.beton, kutu(9.5, .2, 7.3), i * 10, h + .1, 20.5); for (let f = 0; f < h / 3; f++) for (let k = 0; k < 3; k++) { const yan = rnd(); B.ekle(yan < .28 ? K.sicak : yan < .36 ? K.soguk : K.siyah, new T.PlaneGeometry(1.15, 1.3), i * 10 - 3 + k * 3, f * 3 + 1.7, 16.98, 0, PI); B.ekle(K.beyaz, kutu(1.35, .08, .16), i * 10 - 3 + k * 3, f * 3 + 1.0, 16.95); if (rnd() < .3) { B.ekle(K.beton, kutu(2.2, .12, .9), i * 10 - 3 + k * 3, f * 3 + .55, 16.6); for (let q = 0; q < 12; q++) B.ekle(K.demir, sil(.01, .01, .8, 4), i * 10 - 4 + k * 3 + q * .18, f * 3 + 1, 16.18); } } }
   B.engel(-L, 0, 16.9, L, 30, 24); const AR = std({color: 0x76808f, roughness: 1}); for (const s of [-1, 1]) { B.ekle(AR, kutu(6, 14, 46), s * (L - 1), 7, 4); } for (let i = -6; i <= 6; i++) { const h = 5 + rnd() * 6; B.ekle(AR, kutu(8, h, 5), i * 9, h / 2, -22); for (let k = 0; k < 5; k++) if (rnd() < .5) B.ekle(K.sicak, new T.PlaneGeometry(.8, 1), i * 9 - 3 + k * 1.5, 1.6 + Math.floor(rnd() * h / 3) * 2.6, -19.48); }
   // yuva: su dolu kova + leğen
-  const yx = -7, yz = 6.95; B.ekle(K.plastik, torna([[0, .01], [.13, .01], [.17, .3], [.185, .3], [.185, .315], [.16, .312], [.12, .025], [0, .025]]), yx + 7.9, .12, yz); B.ekle(K.su, new T.CircleGeometry(.162, 30), yx + 7.9, .38, yz, -PI / 2); B.ekle(K.metal, boru([[.72, .42, yz], [.75, .28, yz + .16], [.9, .2, yz + .21], [1.05, .28, yz + .16], [1.08, .42, yz]], .004)); out.yuva = V(.9, .52, yz);
+  const yx = -7, yz = 6.95; B.ekle(K.plastik, torna([[0, .01], [.13, .01], [.17, .3], [.185, .3], [.185, .315], [.16, .312], [.12, .025], [0, .025]]), yx + 7.9, .12, yz); B.ekle(K.su, new T.CircleGeometry(.162, 30), yx + 7.9, .38, yz, -PI / 2); B.ekle(K.metal, boru([[.72, .42, yz], [.75, .28, yz + .16], [.9, .2, yz + .21], [1.05, .28, yz + .16], [1.08, .42, yz]], .004)); out.yuva = V(.9, .52, yz); out.kovalar = [[.38, .02, 1], [1.4, .05, 1.15], [.62, .42, .8], [1.2, .42, .9]].map(([x, dz, o]) => { const q = new T.Group(), C = new Insaat(); C.ekle(o > 1 ? K.demir : K.plastik, torna([[0, .01], [.13, .01], [.17, .3], [.185, .3], [.185, .315], [.16, .312], [.12, .025], [0, .025]]), 0, 0, 0); C.ekle(K.su, new T.CircleGeometry(.162, 24), 0, .26, 0, -PI / 2); C.bitir(q, true); q.position.set(x, .12, yz + dz); q.scale.setScalar(o); q.visible = false; g.add(q); return q; });
   // çöp konteyneri
   B.kati(K.yesil, yk(1.3, .9, .85, .04), -17.6, .65, 7.2); B.ekle(K.demir, yk(1.36, .06, .9, .02), -17.6, 1.13, 7.2, .06);
   out.kutular = B.kutular; B.bitir(g, true, 14); sahne.add(g);

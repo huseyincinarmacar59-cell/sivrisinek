@@ -8,6 +8,13 @@ Birinci şahıs 3D sivrisinek oyunu. Mahalle ilaçlandı, geriye bir sen kaldın
 
 Oyna: https://huseyincinarmacar59-cell.github.io/sivrisinek/
 
+## İki mod
+
+- **Hikaye:** bölümler, görevler, gazete, gece ve gündüz.
+- **Tycoon:** hikaye ve görev yok. Birini ısır, evi senin olsun, sinek yerleştir, sürün kan toplasın. Yeni sokaklar aç; oyun kapalıyken de kan birikir.
+
+Her modun kaydı ayrıdır ve tarayıcıda durur, iki eski yedeği de tutulur. Ayarlar'dan dosyaya indirip başka cihazda yükleyebilirsin.
+
 ## Gece ve gündüz
 
 - Gece: hikaye, görevler ve altı ev.
@@ -34,6 +41,8 @@ Kurulum yok. Klasörde `python -m http.server` çalıştır, tarayıcıda `http:
 - `js/oyun.js` döngü, uçuş, damar bulma, yuva, kontroller
 - `js/dunya.js` sokak, evler, eşyalar
 - `js/gunduz.js` gündüz: güneş, kuş, örümcek, birikintiler, çiçekler
+- `js/tycoon.js` Tycoon ekonomisi
+- `js/kayit.js` kayıt, yedek, dosyadan yükleme
 - `js/insan.js` insanların davranışı, tokat, raket, terlik, sprey
 - `js/efekt.js` yansıma, bloom, renk ayarı, deri ve damar çizimi
 - `js/ses.js` sesler
