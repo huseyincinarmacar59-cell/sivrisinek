@@ -1,6 +1,6 @@
 // Kasabanın binaları: gerçek pencere, kapı, merdiven ve aydınlık boşlukları. Dairelerin içi yaklaşınca kurulur.
 import * as T from 'three';
-import {Insaat, kutu, yk, sil, torna, boru, duvar, malzeme, model, doku, pbr, std, isik, leke, kopya, rasgele, Q, nefes} from './dunya.js?v=10';
+import {Insaat, kutu, yk, sil, torna, boru, duvar, malzeme, model, doku, pbr, std, isik, leke, kopya, rasgele, Q, nefes} from './dunya.js?v=11';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI;
 export const D = 9.6, CK = 3.4, KAT = 2.9, TAVAN = 2.68, DUV = .24, BY = .16; // bina derinliği, çekirdek eni, kat, tavan, dış duvar, zemin yüksekliği
 const ON = 4.4, HOL = 1.3, AR = ON + HOL; // ön odalar, hol, arka odaların başı
@@ -83,13 +83,13 @@ export class Bina {
       for (const v of vit) { const c = (v[0] + v[1]) / 2, w = v[1] - v[0]; A.ekle(K.cam, new T.PlaneGeometry(w, 2.05), c, 1.475, D / 2 - .1); B.engel(v[0], .45, D / 2 - .12, v[1], 2.5, D / 2 - .08); for (const x of [v[0], c, v[1]]) A.ekle(K.demir, kutu(.05, 2.05, .07), x, 1.475, D / 2 - .1); for (const q of [.47, 2.48]) A.ekle(K.demir, kutu(w, .05, .07), c, q, D / 2 - .1); }
       if (!this.ev) { for (const s of [cx, cx + CK]) duvar(B, Z.ortak, 'z', -D / 2 + DUV, D / 2 - DUV, h, s, .2, dl('z', s), 1); duvar(B, Z.ortak, 'x', cx + .1, cx + CK - .1, h, D / 2 - 4.2, .16, k == 0 ? [[cx + .9, cx + CK - .9, 0, 2.4]] : dl('x', D / 2 - 4.2), 1); }
       // döşeme: çekirdeğin önü aydınlık, arkası merdiven boşluğu
-      const dos = (a, b2, z0, z1, m2 = K.beton) => B.kati(m2, kutu(b2 - a, .2, z1 - z0), (a + b2) / 2, -.1, (z0 + z1) / 2); if (this.ev) dos(X0, X1, -D / 2, D / 2); else { dos(X0, cx, -D / 2, D / 2); dos(cx + CK, X1, -D / 2, D / 2); if (k == 0) dos(cx, cx + CK, -D / 2, D / 2); else { dos(cx, cx + CK, D / 2 - 5.9, D / 2 - 4.12); if (k == 1 || !this.saft) dos(cx, cx + CK, D / 2 - 4.12, D / 2); } }
+      const dos = (a, b2, z0, z1, m2 = K.beton) => { const x0 = Math.max(a, X0 + .1), x1 = Math.min(b2, X1 - .1), y0 = Math.max(z0, -D / 2 + .1), y1 = Math.min(z1, D / 2 - .1); B.kati(m2, kutu(x1 - x0, .2, y1 - y0), (x0 + x1) / 2, -.1, (y0 + y1) / 2); }; if (this.ev) dos(X0, X1, -D / 2, D / 2); else { dos(X0, cx, -D / 2, D / 2); dos(cx + CK, X1, -D / 2, D / 2); if (k == 0) dos(cx, cx + CK, -D / 2, D / 2); else { dos(cx, cx + CK, D / 2 - 5.9, D / 2 - 4.12); if (k == 1 || !this.saft) dos(cx, cx + CK, D / 2 - 4.12, D / 2); } }
       if (k) A.ekle(K.beyaz, kutu(W + .06, .1, .05), 0, -.02, D / 2 + .02); await nefes();
     }
     // çatı
-    B.kur(0, H, 0); A.kur(0, H, 0); const cat = (a, b2, z0, z1) => B.kati(K.beton, kutu(b2 - a, .22, z1 - z0), (a + b2) / 2, -.0, (z0 + z1) / 2);
+    B.kur(0, H, 0); A.kur(0, H, 0); const cat = (a, b2, z0, z1) => { const x0 = Math.max(a, X0 + .02), x1 = Math.min(b2, X1 - .02), y0 = Math.max(z0, -D / 2 + .02), y1 = Math.min(z1, D / 2 - .02); B.kati(K.beton, kutu(x1 - x0, .22, y1 - y0), (x0 + x1) / 2, 0, (y0 + y1) / 2); };
     if (this.saft) {
-      cat(X0, cx, -D / 2, D / 2); cat(cx + CK, X1, -D / 2, D / 2); cat(cx, cx + CK, -D / 2, D / 2 - 4.12); cat(cx, cx + CK, D / 2 - .24, D / 2); for (const s of [-1, 1]) { B.kati(sv, kutu(W, .7, .16), 0, .4, s * (D / 2 - .08)); B.kati(sv, kutu(.16, .7, D - .32), s * (W / 2 - .08), .4, 0); } B.ekle(K.beton, kutu(W + .1, .06, .26), 0, .77, D / 2 - .08); B.ekle(K.beton, kutu(W + .1, .06, .26), 0, .77, -D / 2 + .08);
+      cat(X0, cx, -D / 2, D / 2); cat(cx + CK, X1, -D / 2, D / 2); cat(cx, cx + CK, -D / 2, D / 2 - 4.12); cat(cx, cx + CK, D / 2 - .24, D / 2); for (const s of [-1, 1]) { B.kati(sv, kutu(W, .75, .16), 0, .375, s * (D / 2 - .08)); B.kati(sv, kutu(.16, .75, D - .32), s * (W / 2 - .08), .375, 0); } B.ekle(K.beton, kutu(W + .1, .06, .26), 0, .77, D / 2 - .08); B.ekle(K.beton, kutu(W + .1, .06, .26), 0, .77, -D / 2 + .08);
       for (const s of [cx, cx + CK]) B.kati(sv, kutu(.14, .55, 4), s, .35, D / 2 - 2.15); B.kati(sv, kutu(CK, .55, .14), cx + CK / 2, .35, D / 2 - 4.2);
       this.varil = V(X0 + 2.2, .11 + .62, -2.4); A.kati(K.plastik, torna([[.3, 0], [.33, .06], [.3, .3], [.33, .6], [.33, .7], [.31, .7], [.31, .62], [0, .62]], 24), X0 + 2.2, .11, -2.4); A.ekle(K.su, new T.CircleGeometry(.305, 24), X0 + 2.2, .74, -2.4, -PI / 2); for (const [x, z] of [[X0 + 4, -3.4], [X1 - 2.4, -3]]) { A.kati(Z.sac, yk(1.1, 1.0, 1.1, .05), x, .75, z); for (const [a, c] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) A.ekle(K.demir, sil(.02, .02, .3, 6), x + a * .45, .2, z + c * .45); }
       A.kati(K.tugla, kutu(.6, 1.5, .6), X1 - 4, .8, 1.5); for (const x of [X0 + 5.6, X1 - 5.2]) { A.ekle(K.metal, sil(.02, .02, 1.3), x, .7, 2.6); A.ekle(K.beyaz, torna([[0, 0], [.2, .03], [.36, .1], [.42, .15]]), x, 1.3, 2.7, 1.1); } A.ekle(K.metal, sil(.012, .012, 2.6, 6), X1 - 7, 1.4, -1); for (let i = 0; i < 5; i++) A.ekle(K.metal, sil(.006, .006, .9 - i * .12, 5), X1 - 7, 2 + i * .14, -1, 0, 0, PI / 2);

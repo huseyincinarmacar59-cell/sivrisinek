@@ -1,7 +1,7 @@
 // Gündüz: güneş, gölge, bahçe çayı, kaldırımdakiler, çiçek, yumurta birikintileri, kuş, örümcek ağı
 import * as T from 'three';
-import {malzeme, model, isikHavuzu, Insaat} from './dunya.js?v=10';
-import {ses} from './ses.js?v=10';
+import {malzeme, model, isikHavuzu, Insaat} from './dunya.js?v=11';
+import {ses} from './ses.js?v=11';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
 export const GUNES = V(-.45, .95, .62).normalize(), AY = V(-.45, .55, .62).normalize();
 

@@ -3,7 +3,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {yama, Yansima} from './efekt.js?v=10';
+import {yama, Yansima} from './efekt.js?v=11';
 
 // GLTFLoader dokuları <img> ile açsın diye (sandbox'ta blob fetch kapalı olabilir)
 try { window.createImageBitmap = undefined; } catch {}

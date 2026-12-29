@@ -1,7 +1,7 @@
 // Dairelerin ve dükkanların içi. Her daire kendi tohumundan döşenir: aynı daire hep aynı kalır, komşusu farklı olur.
 import * as T from 'three';
-import {kutu, yk, sil, torna, boru, duvar, malzeme, isik, leke, rasgele, nefes, Q, std} from './dunya.js?v=10';
-import {Yer, mal, hazir, yorganGeo, tvMat, D, CK, TAVAN, DUV} from './bina.js?v=10';
+import {kutu, yk, sil, torna, boru, duvar, malzeme, isik, leke, rasgele, nefes, Q, std} from './dunya.js?v=11';
+import {Yer, mal, hazir, yorganGeo, tvMat, D, CK, TAVAN, DUV} from './bina.js?v=11';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI;
 const KIT = [0x7a2b26, 0x274a5e, 0x9b8045, 0x35523a, 0x5d4a66, 0xb7ab93].map(c => std({color: c, roughness: .7}));
 

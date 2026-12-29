@@ -8,7 +8,7 @@ Oyna: https://huseyincinarmacar59-cell.github.io/sivrisinek/
 
 ## İki mod
 
-- **Açık dünya:** yuvarlak bir kasaba. Herkesin kendi evi ve günlük düzeni var, zaman durmadan akar. Görev, işaret ve ipucu yok. Keşfetmek sana kalmış.
+- **Açık dünya:** yuvarlak bir kasaba. Evlere kendi yolunu bul, kan em, çatıdaki yuvana götür, sineğine parça tak: jet motoru, matkap, kask, disko topu, sahte bıyık ve dahası. İnsanlar seni adım adım fark eder, kaybedince arar.
 - **Tycoon:** hikaye ve görev yok. Birini ısır, evi senin olsun, sinek yerleştir, sürün kan toplasın. Yeni sokaklar aç; oyun kapalıyken de kan birikir.
 
 Her modun kaydı ayrıdır ve tarayıcıda durur, iki eski yedeği de tutulur. Ayarlar'dan dosyaya indirip başka cihazda yükleyebilirsin.
@@ -20,9 +20,11 @@ Her modun kaydı ayrıdır ve tarayıcıda durur, iki eski yedeği de tutulur. A
 | Uçmak | W A S D, E yüksel, Q alçal, Shift hızlan | Sol çubuk, Yüksel, Hızlan |
 | Bakmak | Fare | Ekranı kaydır |
 | Konmak | Sol tık ya da boşluk | Kon |
-| Damar bulmak | Konunca fareyi gezdir, nabzı dinle | Konunca parmağını kaydır |
-| Emmek | Sol tıkı basılı tut | Em düğmesini basılı tut |
-| Kaçmak | W ya da sağ tık | Uç |
+| Tende yürümek (açık dünya) | W A S D | Sol çubuk |
+| Damar bulmak (Tycoon) | Konunca fareyi gezdir, nabzı dinle | Konunca parmağını kaydır |
+| Emmek | Sol tıkı basılı tut, bastıkça derine iner | Em düğmesini basılı tut |
+| Saçma parça | F | Sağdaki düğme |
+| Kaçmak | Sağ tık ya da E (Tycoon'da W da olur) | Uç |
 
 ## Bilgisayarda çalıştırmak
 
@@ -32,6 +34,7 @@ Kurulum yok. Klasörde `python -m http.server` çalıştır, tarayıcıda `http:
 
 - `js/oyun.js` döngü, uçuş, damar bulma, yuva, kontroller
 - `js/kasaba.js` açık dünya: yollar, insanların günü, çarpışma
+- `js/modifiye.js` sineğe takılan parçalar
 - `js/bina.js` binalar, pencereler, kapılar, merdivenler
 - `js/daire.js` dairelerin ve dükkanların içi
 - `js/dunya.js` Tycoon sokağı, evler, ortak malzemeler
