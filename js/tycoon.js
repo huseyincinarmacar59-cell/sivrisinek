@@ -1,6 +1,6 @@
 // Tycoon: ekonomi. Ekran işi oyun.js'te, burada sadece hesap var.
-export const SIRA = ['salon', 'yatak', 'mutfak', 'salon2', 'yatak2', 'mutfak2'], ISIR = 3, BASAMAK = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500];
-const no = (sokak, i) => (sokak - 1) * 6 + i, ART = 1.13;
+export const SIRA = ['salon', 'yatak', 'mutfak', 'salon2', 'yatak2', 'mutfak2', 'k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9'], ISIR = 3, BASAMAK = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500];
+const no = (sokak, i) => (sokak - 1) * 6 + (i < 6 ? i : 1 + (i - 6) * .45), ART = 1.13;
 export const hat = (D, sokak, i) => D.hat[`${sokak}-${i}`] ??= {n: 0, kan: 0};
 const kat = n => 2 ** BASAMAK.filter(b => n >= b).length;
 export const sonrakiBasamak = n => BASAMAK.find(b => n < b) ?? null, oncekiBasamak = n => BASAMAK.filter(b => n >= b).pop() ?? 0;
@@ -12,7 +12,7 @@ export const gelir = D => { let t = 0; for (let s = 1; s <= D.acik; s++) t += so
 export const fiyat = (D, sokak, i, adet = 1) => { const n = hat(D, sokak, i).n; let t = 0; for (let k = 0; k < adet; k++) t += Math.ceil(taban(no(sokak, i)) * ART ** (n + k)); return t; };
 export const enCok = (D, sokak, i) => { const n = hat(D, sokak, i).n; let t = 0, k = 0; while (k < 500) { t += Math.ceil(taban(no(sokak, i)) * ART ** (n + k)); if (t > D.banka) break; k++; } return Math.max(1, k); };
 export const kraliceF = D => Math.round(90 * 5.5 ** D.kralice), depoF = D => Math.round(150 * 4 ** D.depo), DEPO = 10;
-export const sokakF = D => Math.round(taban(no(D.acik + 1, 0)) * 9), hepsiAcik = D => SIRA.every((_, i) => hat(D, D.acik, i).n > 0);
+export const sokakF = D => Math.round(taban(no(D.acik + 1, 0)) * 9), hepsiAcik = D => SIRA.filter((_, i) => hat(D, D.acik, i).n > 0).length >= 6;
 export const kisiselF = s => Math.round((8 + s * 8 + s * s * 2.2) * 1.35 ** s);
 /* Kendi topladığın kan, sürünün gelirine göre değerlenir: elle avlanmak hiç boşa gitmez */
 export const deger = D => Math.round((1 + gelir(D) * .05) * 10) / 10;

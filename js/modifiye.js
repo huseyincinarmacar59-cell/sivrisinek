@@ -1,24 +1,24 @@
 // Modifiye: sineğe takılan parçalar. Ölçüler sineğin kendi ölçüsünde (metre), +x ileri.
 import * as T from 'three';
-export const YUVA = [['kanat', 'Kanat'], ['hortum', 'Hortum'], ['goz', 'Göz'], ['govde', 'Gövde'], ['sacma', 'Saçmalık'], ['guc', 'Güç']];
+export const YUVA = [['kanat', 'Kanat'], ['hortum', 'Hortum'], ['goz', 'Göz'], ['govde', 'Gövde'], ['sacma', 'Saçmalık']];
 export const PARCA = [
-  {id: 'pervane', y: 'kanat', ad: 'Helikopter pervanesi', f: 30, a: 'Asansör gibi yükselir, havada çakılı durur.', e: 'Gürültülü'},
-  {id: 'baykus', y: 'kanat', ad: 'Baykuş kanadı', f: 75, a: 'Neredeyse hiç ses çıkarmaz.', e: 'Biraz yavaş'},
-  {id: 'jet', y: 'kanat', ad: 'Jet motoru', f: 110, a: 'Hızlanınca kasabayı bir solukta geçer.', e: 'Mahalle duyar'},
-  {id: 'pipet', y: 'hortum', ad: 'Pipet', f: 35, a: 'Kanı neredeyse iki kat hızlı çeker.', e: 'Biraz daha acıtır'},
-  {id: 'uyusturan', y: 'hortum', ad: 'Uyuşturan iğne', f: 85, a: 'Isırığı zor hissederler, derine rahat inersin.', e: ''},
-  {id: 'matkap', y: 'hortum', ad: 'Matkap', f: 140, a: 'Sinekliği ve kapı altını deler, kumaşın üstünden emer.', e: 'Çok ses çıkarır'},
-  {id: 'gece', y: 'goz', ad: 'Gece gözlüğü', f: 40, a: 'Karanlık oda, bahçe, ara sokak: hepsi görünür.', e: ''},
-  {id: 'kizil', y: 'goz', ad: 'Kızılötesi', f: 95, a: 'İnsanların sıcaklığını duvarın arkasından, damarları uzaktan görürsün.', e: ''},
-  {id: 'depo', y: 'govde', ad: 'Yedek depo', f: 50, a: 'Karnın yüzde 60 daha fazla kan alır.', e: 'Ağırlaştırır'},
-  {id: 'kask', y: 'govde', ad: 'Kask', f: 65, a: 'Bir darbeyi affeder. Yuvaya dönünce yenilenir.', e: ''},
-  {id: 'kamuflaj', y: 'govde', ad: 'Kamuflaj', f: 120, a: 'Duvara konunca seni göremezler.', e: 'Uçarken az işe yarar'},
-  {id: 'osuruk', y: 'sacma', ad: 'Osuruk turbosu', f: 25, a: 'Öne fırlatır, odadakiler seni unutup birbirine bakar.', e: '', sure: 7, dug: 'Osuruk'},
-  {id: 'biyik', y: 'sacma', ad: 'Sahte bıyık', f: 45, a: 'Görseler de sivrisinek olduğuna inanmazlar.', e: 'Hep açık'},
-  {id: 'horlama', y: 'sacma', ad: 'Horlama taklidi', f: 55, a: 'Uyuyanlar 20 saniye boyunca ne duyar ne hisseder.', e: '', sure: 35, dug: 'Horla'},
-  {id: 'megafon', y: 'sacma', ad: 'Megafon', f: 60, a: 'Bütün binayı ayağa kaldırır.', e: 'Sonrası sana kalmış', sure: 40, dug: 'Bağır'},
-  {id: 'disko', y: 'sacma', ad: 'Disko topu', f: 90, a: 'Çevrendeki herkes 12 saniye dans eder, sen emersin.', e: '', sure: 45, dug: 'Disko'},
-  {id: 'roket', y: 'sacma', ad: 'Mini roket', f: 130, a: 'Camı indirir, denk gelirse adamı bayıltır.', e: 'Isındığı için bekletir', sure: 14, dug: 'Ateş'}
+  {id: 'pervane', y: 'kanat', ad: 'Helikopter pervanesi', f: 30, a: 'Biraz daha çabuk yükselir.', e: 'Gürültülü'},
+  {id: 'baykus', y: 'kanat', ad: 'Baykuş kanadı', f: 75, a: 'Vızıltın epey azalır.', e: 'Biraz yavaş'},
+  {id: 'jet', y: 'kanat', ad: 'Jet motoru', f: 110, a: 'Hızlanınca 1,4 kat hızlı uçarsın.', e: 'Mahalle duyar'},
+  {id: 'pipet', y: 'hortum', ad: 'Pipet', f: 35, a: 'Kan 1,3 kat hızlı akar.', e: 'Biraz daha acıtır'},
+  {id: 'uyusturan', y: 'hortum', ad: 'Uyuşturan iğne', f: 85, a: 'Isırığın dörtte bir daha az hissedilir.', e: ''},
+  {id: 'matkap', y: 'hortum', ad: 'Matkap', f: 140, a: 'Önündeki sinekliği söker. Sabah yenisi takılır.', e: 'Çok ses çıkarır'},
+  {id: 'gece', y: 'goz', ad: 'Gece gözlüğü', f: 40, a: 'Karanlık yerler biraz daha seçilir.', e: ''},
+  {id: 'kizil', y: 'goz', ad: 'Kızılötesi', f: 95, a: 'Yakındaki insanların sıcaklığını duvarın arkasından görürsün, damarlar daha belirgin olur.', e: ''},
+  {id: 'depo', y: 'govde', ad: 'Yedek depo', f: 50, a: 'Karnın yüzde 25 daha fazla kan alır.', e: 'Ağırlaştırır'},
+  {id: 'kask', y: 'govde', ad: 'Kask', f: 65, a: 'Gecede ve gündüzde birer darbeyi affeder.', e: ''},
+  {id: 'kamuflaj', y: 'govde', ad: 'Kamuflaj', f: 120, a: 'Duvara konunca seni zor görürler.', e: 'Uçarken az işe yarar'},
+  {id: 'osuruk', y: 'sacma', ad: 'Osuruk turbosu', f: 25, a: 'Seni öne iter, odadaki bir an seni unutur.', e: '', sure: 14, dug: 'Osuruk'},
+  {id: 'biyik', y: 'sacma', ad: 'Sahte bıyık', f: 45, a: 'Görseler de sivrisinek olduğundan emin olamazlar.', e: 'Hep açık'},
+  {id: 'horlama', y: 'sacma', ad: 'Horlama taklidi', f: 55, a: 'Uyuyanlar 8 saniye boyunca seni çok az duyar.', e: '', sure: 45, dug: 'Horla'},
+  {id: 'megafon', y: 'sacma', ad: 'Megafon', f: 60, a: 'Yakındaki evleri ayağa kaldırır.', e: 'Sonrası sana kalmış', sure: 60, dug: 'Bağır'},
+  {id: 'disko', y: 'sacma', ad: 'Disko topu', f: 90, a: 'Yanındakiler 5 saniye dans eder.', e: '', sure: 60, dug: 'Disko'},
+  {id: 'roket', y: 'sacma', ad: 'Mini roket', f: 130, a: 'Sinekliği indirir, denk gelirse adamı 5 saniye bayıltır.', e: 'Isındığı için bekletir', sure: 28, dug: 'Ateş'}
 ];
 export const GUC = [['hiz', 'Kanat gücü', 'Daha hızlı uçarsın.'], ['sessiz', 'Sessiz kanat', 'Vızıltın daha az duyulur.'], ['mide', 'Büyük mide', 'Karnın daha çok kan alır.'], ['hortum', 'İnce hortum', 'Kan daha hızlı akar.'], ['refleks', 'Sıyrılma', 'Vuruşlar sana daha yavaş gelir.'], ['zehir', 'Zehre direnç', 'Tablet ve ilaç daha az yorar.']];
 export const parca = id => PARCA.find(p => p.id == id);

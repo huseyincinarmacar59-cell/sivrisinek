@@ -15,7 +15,7 @@ export function yaz(m, D) {
 }
 export const ayarOku = () => { let a = {}; try { a = JSON.parse(al(K + 'ayar') ?? al(ESKI) ?? '{}') ?? {}; } catch {} return Object.fromEntries(AYAR.filter(k => a[k] !== undefined).map(k => [k, a[k]])); };
 export const ayarYaz = D => { try { koy(K + 'ayar', JSON.stringify(Object.fromEntries(AYAR.map(k => [k, D[k]])))); } catch {} };
-export const sonMod = v => { if (v) try { koy(K + 'mod', v); } catch {} return al(K + 'mod') == 'tycoon' ? 'tycoon' : 'acik'; };
+export const sonMod = v => { if (v) try { koy(K + 'mod', v); } catch {} return al(K + 'mod') == 'tycoon' ? 'tycoon' : 'hikaye'; };
 /* Aynı mod başka sekmede açılırsa bu sekme yazmayı bırakır, yoksa eski kayıt yenisini ezer */
 export const izle = (m, f) => addEventListener('storage', e => { if (!kapali && e.key == K + m() && e.newValue) { kapali = true; f(); } });
 export const kalici = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch {} };

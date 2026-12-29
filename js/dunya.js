@@ -3,7 +3,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {yama, Yansima} from './efekt.js?v=11';
+import {yama, Yansima} from './efekt.js?v=12';
 
 // GLTFLoader dokuları <img> ile açsın diye (sandbox'ta blob fetch kapalı olabilir)
 try { window.createImageBitmap = undefined; } catch {}
@@ -19,16 +19,16 @@ export function doku(ad, olcek = 1, renk = true, uz = 'webp') {
   const t = TL.load(`assets/${Q.dusuk && HDOKU.has(ad) ? 'h/' : ''}tex/${ad}.${uz}`); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.setScalar(1 / olcek); t.anisotropy = Q.aniso; if (renk) t.colorSpace = T.SRGBColorSpace; texs.set(k, t); return t;
 }
 export const rasgele = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export const std = o => new T.MeshStandardMaterial(o);
-export const pbr = (ad, olcek, o = {}, n = ad + '_n', ns = 1) => std({map: doku(ad, olcek), normalMap: doku(n, olcek, false), normalScale: new T.Vector2(ns, ns), ...o});
-export const isik = (c, g) => std({color: 0, emissive: c, emissiveIntensity: g, roughness: 1});
+const std = o => new T.MeshStandardMaterial(o);
+const pbr = (ad, olcek, o = {}, n = ad + '_n', ns = 1) => std({map: doku(ad, olcek), normalMap: doku(n, olcek, false), normalScale: new T.Vector2(ns, ns), ...o});
+const isik = (c, g) => std({color: 0, emissive: c, emissiveIntensity: g, roughness: 1});
 
 /* Geometriler (UV'ler metre cinsinden) */
 export function kutu(w, h, d) { const g = new T.BoxGeometry(w, h, d), u = g.attributes.uv, s = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < 24; i++) { const k = s[i >> 2]; u.setXY(i, u.getX(i) * k[0], u.getY(i) * k[1]); } return g; }
-export const yk = (w, h, d, r = .02, s = 3) => { const g = new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01)); const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i)); if (a > b && a > c) u.setXY(i, p.getZ(i), p.getY(i)); else if (b > c) u.setXY(i, p.getX(i), p.getZ(i)); else u.setXY(i, p.getX(i), p.getY(i)); } return g; };
-export const sil = (r1, r2, h, s = 20) => new T.CylinderGeometry(r1, r2, h, s);
-export const torna = (pts, s = 28) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), s);
-export const boru = (pts, r, s = 24) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p))), s, r, 8);
+const yk = (w, h, d, r = .02, s = 3) => { const g = new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01)); const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i)); if (a > b && a > c) u.setXY(i, p.getZ(i), p.getY(i)); else if (b > c) u.setXY(i, p.getX(i), p.getZ(i)); else u.setXY(i, p.getX(i), p.getY(i)); } return g; };
+const sil = (r1, r2, h, s = 20) => new T.CylinderGeometry(r1, r2, h, s);
+const torna = (pts, s = 28) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), s);
+const boru = (pts, r, s = 24) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p))), s, r, 8);
 
 /* Aynı malzemeli parçaları tek çizimde birleştirir */
 export class Insaat {
@@ -46,7 +46,7 @@ export class Insaat {
     for (const [mat, l] of gr) { const g = l.length > 1 ? mergeGeometries(l) : l[0]; const e = new T.Mesh(g, mat); const say = mat.transparent; e.castShadow = golge && !say && !mat.userData.golgesiz; e.receiveShadow = !say; grup.add(e); } this.m.clear(); return grup; }
 }
 function lekeMat() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.55, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}); }
-let LEKE; export const leke = (B, x, y, z, w, d) => B.ekle(LEKE ??= lekeMat(), new T.PlaneGeometry(w * 1.35, d * 1.35), x, y, z, -PI / 2);
+let LEKE; const leke = (B, x, y, z, w, d) => B.ekle(LEKE ??= lekeMat(), new T.PlaneGeometry(w * 1.35, d * 1.35), x, y, z, -PI / 2);
 let HAVUZ; export const isikHavuzu = () => { if (HAVUZ) return HAVUZ; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,110,.55)'); g.addColorStop(.4, 'rgba(255,165,80,.2)'); g.addColorStop(1, 'rgba(255,140,50,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return HAVUZ = new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3}); };
 
 /* Malzemeler */
@@ -63,11 +63,11 @@ let K; export function malzeme() {
   };
 }
 
-export const kopya = (g, yaz) => { const o = g.scene.clone(true); o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (m.material.transmission) { m.material.transmission = 0; m.material.transparent = true; m.material.opacity = .22; m.material.depthWrite = false; m.material.roughness = .03; } m.castShadow = !m.material.transparent; m.receiveShadow = true; yaz?.(m); } }); return o; };
+const kopya = (g, yaz) => { const o = g.scene.clone(true); o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (m.material.transmission) { m.material.transmission = 0; m.material.transparent = true; m.material.opacity = .22; m.material.depthWrite = false; m.material.roughness = .03; } m.castShadow = !m.material.transparent; m.receiveShadow = true; yaz?.(m); } }); return o; };
 const koy = (o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); return o; };
 
 /* Delikli duvar: eksen 'x' (ön/arka) ya da 'z' (yan). Açıklıklar [a0,a1,y0,y1] */
-export function duvar(B, mat, eks, a0, a1, h, sabit, kal, acik, engel) {
+function duvar(B, mat, eks, a0, a1, h, sabit, kal, acik, engel) {
   const xs = [a0, ...acik.flatMap(o => [o[0], o[1]]), a1].sort((p, q) => p - q);
   const p = (u0, u1, y0, y1) => { if (u1 - u0 < .001 || y1 - y0 < .001) return; const g = eks == 'x' ? kutu(u1 - u0, y1 - y0, kal) : kutu(kal, y1 - y0, u1 - u0), c = (u0 + u1) / 2; const at = g.attributes.uv; const X = eks == 'x' ? c : sabit, Z = eks == 'x' ? sabit : c;
     const n = g.attributes.normal, ps = g.attributes.position; for (let i = 0; i < 24; i++) { if (Math.abs(n.getY(i)) < .5) at.setXY(i, ps.getX(i) + X + ps.getZ(i) + Z, ps.getY(i) + (y0 + y1) / 2); }
@@ -76,12 +76,12 @@ export function duvar(B, mat, eks, a0, a1, h, sabit, kal, acik, engel) {
 }
 const HX = 4, HZ = 3.5, H = 2.75, KAL = .24;
 const PEN = [-2.6, -.6, .85, 2.15], KAP = [1.35, 2.35, 0, 2.12];
-const BOYA = [0xd9c39a, 0xb9c7c4, 0xd7a88c, 0xc9cbb0, 0xd8d3c8, 0xc2b1c4], ICBOYA = {salon: [0xe6d6b4, 0xc6d0bb], yatak: [0xcdd6df, 0xe3cfc6], mutfak: [0xe7e0cc, 0xcadbdd]};
+const SIVA = [], BOYA = [0xd9c39a, 0xb9c7c4, 0xd7a88c, 0xc9cbb0, 0xd8d3c8, 0xc2b1c4], ICBOYA = {salon: [0xe6d6b4, 0xc6d0bb], yatak: [0xcdd6df, 0xe3cfc6], mutfak: [0xe7e0cc, 0xcadbdd]};
 
 export class Ev {
-  constructor(tema, x, seviye, rnd, ad, bolum, cesit) {
-    Object.assign(this, {tema, x, ad, bolum, cesit, seviye, rnd, ic: null, yukleniyor: false, tehlikeler: [], kutular: [], kapiAci: 0, isikAcik: tema != 'yatak'});
-    this.g = new T.Group(); this.g.position.set(x, .16, 0); this.min = V(x - HX, 0, -HZ); this.max = V(x + HX, H + .2, HZ);
+  constructor(tema, x, seviye, rnd, ad, bolum, cesit, z = 0, sira = 0) {
+    Object.assign(this, {tema, x, z, sira, ad, bolum, cesit, seviye, rnd, ic: null, yukleniyor: false, tehlikeler: [], kutular: [], kapiAci: 0, isikAcik: tema != 'yatak'});
+    this.g = new T.Group(); this.g.position.set(x, .16, z); this.min = V(x - HX, 0, z - HZ); this.max = V(x + HX, H + .2, z + HZ);
     this.ag = tema == 'yatak' ? 'yirtik' : tema == 'mutfak' ? 'saglam' : (seviye > 2 ? 'yirtik' : null);
     this.delik = [-2.6 + .35 + rnd() * .3, .85 + .28 + rnd() * .6];
     this.disKur();
@@ -89,7 +89,7 @@ export class Ev {
   ice(p, pay = 0) { return p.x > this.min.x - pay && p.x < this.max.x + pay && p.z > this.min.z - pay && p.z < this.max.z + pay && p.y < this.max.y + pay; }
   disKur() {
     const K = malzeme(), B = new Insaat(), g = this.g, r = this.rnd;
-    const siva = pbr('siva', 2.4, {color: BOYA[Math.floor(r() * BOYA.length)], roughness: .92});
+    const bn = Math.floor(r() * BOYA.length), siva = SIVA[bn] ??= pbr('siva', 2.4, {color: BOYA[bn], roughness: .92});
     const o = HZ - KAL / 4, k = KAL / 2;
     duvar(B, siva, 'x', -HX, HX, H + .1, o, k, [PEN, KAP], 1); duvar(B, siva, 'x', -HX, HX, H + .1, -o, k, [], 1);
     duvar(B, siva, 'z', -HZ + k, HZ - k, H + .1, HX - KAL / 4, k, [], 1); duvar(B, siva, 'z', -HZ + k, HZ - k, H + .1, -HX + KAL / 4, k, [], 1);
@@ -120,26 +120,28 @@ export class Ev {
     B.ekle(K.beton, kutu(1.5, .1, .7), 1.85, -.05, HZ + .4); B.ekle(K.perde, kutu(.7, .015, .42), 1.85, .008, HZ + .36);
     // kapı lambası
     B.ekle(K.demir, kutu(.1, .16, .1), 2.62, 1.95, HZ + .06); B.ekle(K.ampul, sil(.035, .035, .1, 12), 2.62, 1.83, HZ + .08);
-    this.kutular = B.kutular; B.bitir(g);
+    this.kutular = B.kutular; this.kabuk = B.m;
     this.kapiKutu = [KAP[0], 0, HZ - .17, KAP[1], 2.12, HZ - .1];
     // ev uzaktayken camın arkası sadece sıcak ışık
     this.perdeIsik = new T.Mesh(new T.PlaneGeometry(w, h), isik(this.tema == 'yatak' ? 0x4a6ba0 : 0xffb35c, this.tema == 'yatak' ? .4 : .9)); this.perdeIsik.position.set(mx, my, HZ - .3); g.add(this.perdeIsik);
   }
   agKur(B, x0, x1, y0, y1) {
     const K = malzeme(), sh = new T.Shape([[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => new T.Vector2(...p))), z = HZ - .045;
-    if (this.ag == 'yirtik') {
+    this.agN = B.kutular.length; if (this.ag == 'yirtik') {
       const [cx, cy] = this.delik, p = []; for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2, q = .1 + .045 * (i % 2) + .02 * Math.sin(i * 7); p.push(new T.Vector2(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 1.15)); } sh.holes.push(new T.Path(p));
       for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2, s = [cx + Math.cos(a) * .12, cy + Math.sin(a) * .13, z]; B.ekle(K.demir, boru([s, [s[0] - Math.cos(a) * .02, s[1] - .015, z + .012], [s[0] - Math.cos(a) * .035, s[1] - .035, z + .02]], .0007, 6)); }
       const d = .115; B.engel(x0, y0, z - .01, x1, cy - d, z + .01); B.engel(x0, cy + d, z - .01, x1, y1, z + .01); B.engel(x0, cy - d, z - .01, cx - d, cy + d, z + .01); B.engel(cx + d, cy - d, z - .01, x1, cy + d, z + .01);
     } else B.engel(x0, y0, z - .01, x1, y1, z + .01);
-    B.ekle(K.tel, new T.ShapeGeometry(sh), 0, 0, z); for (const s of [0, 1]) { B.ekle(K.pvc, kutu(.03, y1 - y0, .02), s ? x1 : x0, (y0 + y1) / 2, z); B.ekle(K.pvc, kutu(x1 - x0, .03, .02), (x0 + x1) / 2, s ? y1 : y0, z); }
+    this.agB = B.kutular.slice(this.agN); this.agM = new T.Mesh(new T.ShapeGeometry(sh), K.tel); this.agM.position.z = z; this.g.add(this.agM); for (const s of [0, 1]) { B.ekle(K.pvc, kutu(.03, y1 - y0, .02), s ? x1 : x0, (y0 + y1) / 2, z); B.ekle(K.pvc, kutu(x1 - x0, .03, .02), (x0 + x1) / 2, s ? y1 : y0, z); }
   }
-  get giris() { return this.tema == 'mutfak' ? V(this.x + 1.85, 1.2, HZ + .3) : this.ag ? V(this.x + this.delik[0], .16 + this.delik[1], HZ + .3) : V(this.x + (PEN[0] + (PEN[0] + PEN[1]) / 2) / 2, 1.7, HZ + .3); }
+  /* Matkap ya da roket sinekliği söker; sabah ev sahibi yenisini takar */
+  agSok(sok) { if (!this.ag || !!this.sokuk == sok) return; this.sokuk = sok; this.agM.visible = !sok; if (sok) this.kutular = this.kutular.filter(k => !this.agB.includes(k)); else this.kutular.push(...this.agB); }
+  get giris() { return this.tema == 'mutfak' ? V(this.x + 1.85, 1.2, this.z + HZ + .3) : this.ag ? V(this.x + this.delik[0], .16 + this.delik[1], this.z + HZ + .3) : V(this.x + (PEN[0] + (PEN[0] + PEN[1]) / 2) / 2, 1.7, this.z + HZ + .3); }
 
   async yukle(sahne, insanKur) {
     if (this.yukleniyor) return; this.yukleniyor = true;
     const K = malzeme(), ic = new T.Group(), B = new Insaat(), w = HX - KAL, d = HZ - KAL, tema = this.tema, k = KAL / 2;
-    const oda = {min: V(this.x - w, .16, -d), max: V(this.x + w, .16 + H, d)}; this.oda = oda;
+    const oda = {min: V(this.x - w, .16, this.z - d), max: V(this.x + w, .16 + H, this.z + d)}; this.oda = oda;
     const boya = yama(pbr('siva', 1.6, {color: ICBOYA[tema][this.cesit], roughness: .9}, 'siva_n', .4), {oda}), tav = yama(std({color: 0xf2efe8, roughness: .95, normalMap: doku('siva_n', 2, false), normalScale: new T.Vector2(.25, .25)}), {oda});
     duvar(B, boya, 'x', -w, w, H, HZ - KAL * .75, k, [PEN, KAP]); duvar(B, boya, 'x', -w, w, H, -HZ + KAL * .75, k, []); duvar(B, boya, 'z', -d, d, H, HX - KAL * .75, k, []); duvar(B, boya, 'z', -d, d, H, -HX + KAL * .75, k, []);
     B.ekle(tav, new T.PlaneGeometry(w * 2, d * 2), 0, H - .001, 0, PI / 2);
@@ -158,11 +160,11 @@ export class Ev {
     const ek = async (ad, x, y, z, ry, s, yaz, engel = true) => { const o = koy(kopya(await model(ad), yaz), x, y, z, ry, s); ic.add(o); o.updateMatrixWorld(true); if (engel) { const b = new T.Box3().setFromObject(o); B.engel(b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z); } return o; };
     const cerceve = (x, y, z, ry, w, h, c) => { B.ekle(K.ahsapK, yk(w, h, .03, .008), x, y, z, 0, ry); const n = V(Math.sin(ry), 0, Math.cos(ry)); B.ekle(c, new T.PlaneGeometry(w - .07, h - .07), x + n.x * .017, y, z + n.z * .017, 0, ry); };
     const bardak = (x, y, z) => { B.ekle(K.porselen, torna([[0, .004], [.035, .002], [.052, .01], [.055, .013], [.035, .008], [0, .008]]), x, y, z); B.ekle(K.cam, torna([[.017, .01], [.022, .012], [.024, .03], [.0185, .05], [.021, .07], [.028, .09]]), x, y, z); B.ekle(K.cay, torna([[0, .013], [.02, .014], [.0225, .03], [.017, .05], [.0195, .07], [.0225, .078], [0, .078]]), x, y, z); B.ekle(K.metal, sil(.0015, .0015, .1, 6), x + .035, y + .016, z, 0, .4, PI / 2); };
-    const prizTablet = (x, y, z, ry) => { const n = V(Math.sin(ry), 0, Math.cos(ry)); B.ekle(K.pvc, yk(.085, .085, .012, .006), x, y, z, 0, ry); B.ekle(K.beyaz, yk(.05, .075, .045, .014), x + n.x * .028, y + .005, z + n.z * .028, 0, ry); B.ekle(K.cam, sil(.016, .02, .045, 14), x + n.x * .03, y - .045, z + n.z * .03); B.ekle(K.led, new T.SphereGeometry(.004, 10, 8), x + n.x * .052, y + .028, z + n.z * .052); this.tehlikeler.push({tip: 'tablet', p: V(this.x + x + n.x * .1, .16 + y, z + n.z * .1), r: 1.05}); };
+    const prizTablet = (x, y, z, ry) => { const n = V(Math.sin(ry), 0, Math.cos(ry)); B.ekle(K.pvc, yk(.085, .085, .012, .006), x, y, z, 0, ry); B.ekle(K.beyaz, yk(.05, .075, .045, .014), x + n.x * .028, y + .005, z + n.z * .028, 0, ry); B.ekle(K.cam, sil(.016, .02, .045, 14), x + n.x * .03, y - .045, z + n.z * .03); B.ekle(K.led, new T.SphereGeometry(.004, 10, 8), x + n.x * .052, y + .028, z + n.z * .052); this.tehlikeler.push({tip: 'tablet', p: V(this.x + x + n.x * .1, .16 + y, this.z + z + n.z * .1), r: 1.05}); };
     const vantilator = (x, z, ry) => { const y = 1.12; B.kati(K.beyaz, torna([[0, .03], [.17, .025], [.2, .012], [.2, 0]]), x, 0, z); B.ekle(K.beyaz, sil(.016, .02, y, 14), x, y / 2, z); const f = new T.Group(); f.position.set(x, y, z); f.rotation.y = ry; const b = new Insaat(); b.ekle(K.beyaz, sil(.055, .06, .15, 20), 0, 0, -.08, PI / 2);
       for (const zz of [0, .09]) for (const q of [.07, .13, .19, .215]) b.ekle(K.metal, new T.TorusGeometry(q, q > .2 ? .005 : .0016, 6, 40), 0, 0, zz); for (let i = 0; i < 28; i++) { const a = i / 28 * PI * 2; for (const zz of [0, .09]) b.ekle(K.metal, sil(.0013, .0013, .16, 5), Math.cos(a) * .137, Math.sin(a) * .137, zz, 0, 0, a + PI / 2); } b.bitir(f);
       const pal = new T.Group(), pb = new Insaat(), pm = std({color: 0x7fb4c9, roughness: .3, transparent: true, opacity: .55}); for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2; pb.ekle(pm, yk(.15, .1, .004, .002, 1).rotateX(.5).translate(.11, 0, 0).rotateZ(a)); } pb.bitir(pal); pal.position.z = .045; f.add(pal); ic.add(f); leke(B, x, .009, z, .45, .45);
-      this.fan = {pal, f, p: V(this.x + x, .16 + y, z), yon: V(Math.sin(ry), 0, Math.cos(ry))}; this.tehlikeler.push({tip: 'fan', ...this.fan}); };
+      this.fan = {pal, f, p: V(this.x + x, .16 + y, this.z + z), yon: V(Math.sin(ry), 0, Math.cos(ry))}; this.tehlikeler.push({tip: 'fan', ...this.fan}); };
     const tabloRenk = [std({map: doku('hali', 1.4), roughness: .8}), std({color: 0x54707c, roughness: .8, map: doku('siva', 1)}), std({map: doku('cim', 1), color: 0xa9b7a0, roughness: .8})];
 
     await nefes();
@@ -172,10 +174,10 @@ export class Ev {
       B.kati(K.ahsapK, yk(.42, .45, 1.9, .02), -w + .26, .25, -.3); leke(B, -w + .3, .008, -.3, .55, 2);
       for (const s of [-.6, 0, .6]) { B.ekle(K.ahsap, yk(.02, .34, .56, .006), -w + .475, .27, -.3 + s); B.ekle(K.pirinc, new T.SphereGeometry(.012, 10, 8), -w + .495, .27, -.3 + s); }
       B.kati(K.siyah, yk(.045, .78, 1.34, .012), -w + .2, .98, -.3); B.ekle(K.siyah, yk(.2, .02, .5, .008), -w + .24, .49, -.3); B.ekle(K.siyah, kutu(.03, .12, .1), -w + .2, .55, -.3);
-      const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const tt = new T.CanvasTexture(cv); tt.colorSpace = T.SRGBColorSpace; const ek2 = new T.Mesh(new T.PlaneGeometry(1.29, .73), std({color: 0, emissive: 0xffffff, emissiveMap: tt, emissiveIntensity: 1.9, roughness: .2})); ek2.position.set(-w + .224, .985, -.3); ek2.rotation.y = PI / 2; ic.add(ek2); this.tv = {cv, t: tt, p: V(this.x - w + .7, 1.2, -.3)};
+      const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const tt = new T.CanvasTexture(cv); tt.colorSpace = T.SRGBColorSpace; const ek2 = new T.Mesh(new T.PlaneGeometry(1.29, .73), std({color: 0, emissive: 0xffffff, emissiveMap: tt, emissiveIntensity: 1.9, roughness: .2})); ek2.position.set(-w + .224, .985, -.3); ek2.rotation.y = PI / 2; ic.add(ek2); this.tv = {cv, t: tt, p: V(this.x - w + .7, 1.2, this.z - .3)};
       B.kati(K.ahsap, yk(.6, .035, 1.05, .012), .85, .4, -.3); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.ekle(K.ahsap, sil(.018, .012, .39, 10), .85 + a * .25, .195, -.3 + b * .46); leke(B, .85, .021, -.3, .65, 1.1);
       bardak(.95, .418, -.12); bardak(.72, .418, -.5); B.ekle(K.porselen, torna([[0, .004], [.05, .004], [.09, .04], [.094, .04], [.055, 0], [0, 0]]), .8, .418, -.32); for (let i = 0; i < 9; i++) B.ekle([K.kirmizi, K.yesil, K.pirinc][i % 3], new T.SphereGeometry(.016, 12, 10), .8 + Math.cos(i * 2.4) * .035, .445 + (i % 3) * .008, -.32 + Math.sin(i * 2.4) * .035);
-      await ek('lamba', 3.05, 0, -2.45, -PI / 2, .92, m => { if (/glass|shade|lamp/i.test(m.material.name) || m.material.transparent) { m.material.emissive = new T.Color(0xffb060); m.material.emissiveIntensity = 1.4; m.material.opacity = .9; } }, false); this.kose = V(this.x + 2.7, 1.5, -2.3);
+      await ek('lamba', 3.05, 0, -2.45, -PI / 2, .92, m => { if (/glass|shade|lamp/i.test(m.material.name) || m.material.transparent) { m.material.emissive = new T.Color(0xffb060); m.material.emissiveIntensity = 1.4; m.material.opacity = .9; } }, false); this.kose = V(this.x + 2.7, 1.5, this.z - 2.3);
       await ek('bitki', -3.1, 0, 2.35, .6, 1.05); leke(B, -3.1, .009, 2.35, .6, .6); await ek('puf', -.6, .02, 1.55, 0, 1); leke(B, -.6, .022, 1.55, .65, .65);
       // kitaplık
       for (const s of [-1, 1]) B.kati(K.ahsap, kutu(.03, 1.9, .3), -.7 + s * .6, .95, -d + .16); for (let i = 0; i < 6; i++) B.ekle(K.ahsap, kutu(1.2, .025, .3), -.7, .03 + i * .37, -d + .16); B.ekle(K.ahsapK, kutu(1.2, 1.9, .012), -.7, .95, -d + .01); B.engel(-1.3, 0, -d, -.1, 1.9, -d + .31); leke(B, -.7, .008, -d + .2, 1.3, .5);
@@ -190,7 +192,7 @@ export class Ev {
       // yorgan: vücudun üstünden dökülen kumaş
       const yg = new T.PlaneGeometry(1.86, 1.62, 90, 80), yp = yg.attributes.position, yu = yg.attributes.uv; for (let i = 0; i < yp.count; i++) { const X = yp.getX(i), Z = -yp.getY(i); const vx = X - .42; const v = .35 * Math.exp(-((vx / .36) ** 4)) * (1 - .04 * Math.sin((Z + .81) / 1.62 * PI)); let y = .6 + v + .012 * Math.sin(X * 13 + Z * 6) + .009 * Math.sin(Z * 21 - X * 8) + .006 * Math.sin(X * 37 + Z * 9); const k2 = Math.abs(X) - .8; if (k2 > 0) y -= k2 * 3.2; const k3 = Z - .74; if (k3 > 0) y -= k3 * 3; yp.setXYZ(i, X * (k2 > 0 ? .985 : 1), y, Z); yu.setXY(i, X, Z); } yg.computeVertexNormals(); const ym = K.yorgan.clone(); ym.side = 2; if (this.cesit) ym.color.set(0x7a4a3f); B.ekle(ym, yg, .9, 0, -d + 1.66);
       for (const s of [-1, 1]) { B.kati(K.ahsap, yk(.45, .5, .38, .015), .9 + s * 1.18, .25, -d + .22); B.ekle(K.pirinc, new T.SphereGeometry(.012, 10, 8), .9 + s * 1.18, .33, -d + .42); leke(B, .9 + s * 1.18, .008, -d + .25, .5, .5); }
-      await ek('lamba', 2.08, .5, -d + .2, .4, .28, m => { if (m.material.transparent || /glass|shade/i.test(m.material.name)) { m.material.emissive = new T.Color(0xffa050); m.material.emissiveIntensity = .9; m.material.opacity = .9; } }, false); this.kose = V(this.x + 2.0, 1.05, -d + .5);
+      await ek('lamba', 2.08, .5, -d + .2, .4, .28, m => { if (m.material.transparent || /glass|shade/i.test(m.material.name)) { m.material.emissive = new T.Color(0xffa050); m.material.emissiveIntensity = .9; m.material.opacity = .9; } }, false); this.kose = V(this.x + 2.0, 1.05, this.z - d + .5);
       B.ekle(K.siyah, yk(.075, .006, .155, .003), -.28, .505, -d + .25, 0, .3); bardak(-.4, .5, -d + .15);
       // aynalı dolap: ikinci gerçek yansıma
       B.kati(K.ahsap, yk(.6, 2.15, 2.1, .01), -w + .32, 1.08, -1.2); leke(B, -w + .35, .008, -1.2, .75, 2.3); for (const s of [-.7, .7]) { B.ekle(K.ahsapK, yk(.02, 2.0, .66, .006), -w + .625, 1.08, -1.2 + s); B.ekle(K.pirinc, sil(.008, .008, .2, 10), -w + .645, 1.05, -1.2 + s * .62); }
@@ -213,12 +215,12 @@ export class Ev {
       await ek('sandalye', 1.0, 0, -.12, 0, 1.0, null, false); await ek('sandalye', 1.0, 0, 1.75, PI, 1.0); leke(B, 1.0, .009, 1.7, .8, .7);
       await ek('vazo', 1.3, .757, .8, .5, 1.2, null, false); await ek('fincan', .72, .757, .62, 0, 1, null, false); bardak(1.12, .757, .52); B.ekle(K.porselen, torna([[0, .004], [.09, .004], [.125, .018], [.127, .016], [.09, 0], [0, 0]]), .95, .757, .95);
       for (let i = 0; i < 5; i++) B.ekle(K.pirinc, new T.TorusGeometry(.032, .012, 10, 22), .92 + (i % 3) * .035, .775 + i * .008, .93 + (i % 2) * .04, PI / 2 + i * .1); // simit
-      cerceve(w - .02, 1.6, .7, -PI / 2, .6, .8, tabloRenk[0]); prizTablet(-w + .01, .5, 1.0, PI / 2); this.kose = V(this.x - 1.6, 1.5, -d + .6); if (this.seviye > 1) vantilator(-2.6, .2, 1.2);
+      cerceve(w - .02, 1.6, .7, -PI / 2, .6, .8, tabloRenk[0]); prizTablet(-w + .01, .5, 1.0, PI / 2); this.kose = V(this.x - 1.6, 1.5, this.z - d + .6); if (this.seviye > 1) vantilator(-2.6, .2, 1.2);
       await ek('bitki', -3.15, 0, 2.5, 2, .9);
     }
     // duvar saati
     { const z = d - .02; B.ekle(K.siyah, sil(.15, .15, .03, 40), .45, 2.05, z, PI / 2); B.ekle(K.porselen, sil(.135, .135, .034, 40), .45, 2.05, z, PI / 2); B.ekle(K.siyah, kutu(.008, .1, .004), .45, 2.09, z - .02); B.ekle(K.siyah, kutu(.07, .008, .004), .42, 2.05, z - .02); }
-    const say = this.kutular.length; await B.yavasBitir(ic); this.kutular.push(...B.kutular); this.icKutuSay = say;
+    await B.yavasBitir(ic); this.icKutu = B.kutular; this.kutular.push(...B.kutular); const say = 0; this.icKutuSay = say;
     this.insan = await insanKur(this);
     ic.position.copy(this.g.position); ic.updateMatrixWorld(true); this.hamIc = ic;
     this.icMat = new Set(); const mt = o => o.traverse(m => m.isMesh && [].concat(m.material).forEach(q => q.isMeshStandardMaterial && this.icMat.add(q))); mt(ic); mt(this.insan.kok); this.insan.kok.visible = false; this.silindi && this.insan.sil(sahne);
@@ -227,35 +229,47 @@ export class Ev {
 }
 
 /* Sokak */
+export const SIRA2 = -27; // ikinci sokağın kayması
 export function sokakKur(sahne, evler, rnd, zaman) {
-  const K = malzeme(), g = new T.Group(), B = new Insaat(), L = 56; const out = {g, lambalar: [], kutular: null, agaclar: []};
+  const K = malzeme(), g = new T.Group(), B = new Insaat(), L = 70, ZS = [0, SIRA2]; const out = {g, lambalar: [], kutular: null, agaclar: []};
   // asfalt: ıslak, birikintiler gerçek yansıtır
-  const rm = pbr('asfalt', 2.6, {roughness: .9, color: 0x9a9a9e}), rg = new T.PlaneGeometry(L * 2, 6.4); { const u = rg.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * L * 2, u.getY(i) * 6.4); }
+  const rm = pbr('asfalt', 2.6, {roughness: .9, color: 0x9a9a9e}), rg = mergeGeometries(ZS.map(zo => { const p = new T.PlaneGeometry(L * 2, 6.4), u = p.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * L * 2, u.getY(i) * 6.4); return p.translate(0, -zo, 0); }));
   const yol = new T.Mesh(rg, rm); yol.rotation.x = -PI / 2; yol.position.set(0, 0, 11.2); yol.receiveShadow = true; g.add(yol);
   const bt = TL.load('assets/tex/birikinti.webp'); bt.wrapS = bt.wrapT = T.RepeatWrapping; out.yansima = new Yansima(yol, Q.dusuk ? 256 : 1024); yama(rm, {ref: out.yansima, birikinti: bt, su: doku('su_n', 1, false), zaman, dag: '.05'});
-  B.ekle(K.kaldirim, kutu(L * 2, .14, 1.8), 0, .05, 7.1); B.ekle(K.beton, kutu(L * 2, .18, .16), 0, .05, 8.02); B.ekle(K.kaldirim, kutu(L * 2, .14, 1.8), 0, .05, 15.3); B.ekle(K.beton, kutu(L * 2, .18, .16), 0, .05, 14.38); B.engel(-L, -1, -30, L, 0, 40);
-  B.ekle(K.cim, kutu(L * 2, .12, 26), 0, .03, -6.8); for (const e of evler) B.ekle(K.kaldirim, kutu(1.4, .02, 2.5), e.x + 1.85, .1, 4.95);
-  for (let i = -7; i <= 7; i++) B.ekle(K.beyaz, kutu(2, .004, .1), i * 7, .003, 11.2);
+  for (const zo of ZS) { B.ekle(K.kaldirim, kutu(L * 2, .14, 1.8), 0, .05, 7.1 + zo); B.ekle(K.beton, kutu(L * 2, .18, .16), 0, .05, 8.02 + zo); B.ekle(K.kaldirim, kutu(L * 2, .14, 1.8), 0, .05, 15.3 + zo); B.ekle(K.beton, kutu(L * 2, .18, .16), 0, .05, 14.38 + zo); } B.engel(-L, -1, -70, L, 0, 40);
+  B.ekle(K.cim, kutu(L * 2, .12, 17), 0, .03, -2.3); B.ekle(K.cim, kutu(L * 2, .12, 30), 0, .03, 6.2 + SIRA2 - 15); for (const e of evler) B.ekle(K.kaldirim, kutu(1.4, .02, 2.5), e.x + 1.85, .1, e.z + 4.95);
+  for (const zo of ZS) for (let i = -9; i <= 9; i++) B.ekle(K.beyaz, kutu(2, .004, .1), i * 7, .003, 11.2 + zo);
+  // arka bahçe: ilk sıranın evleriyle ikinci sokak arasında, aralarından geçilen çitler, çamaşır ipi, kulübe, sebze
+  evler.filter(e => !e.sira).forEach((e, n) => { const z = -9.55; for (const s of [-1, 1]) { const x = e.x + s * 3.1; B.kati(K.ahsapK, kutu(4.2, .06, .05), x, .5, z); B.ekle(K.ahsapK, kutu(4.2, .06, .05), x, .95, z); for (let i = 0; i < 24; i++) B.ekle(K.ahsap, kutu(.13, 1.15 + (i % 3) * .03, .025), x - 2.05 + i * .178, .66, z + .04); B.engel(x - 2.1, 0, z - .05, x + 2.1, 1.2, z + .07); }
+    if (n % 2) { for (const s of [-1, 1]) { B.kati(K.ahsapK, sil(.05, .06, 2, 8), e.x + s * 2.4, 1.05, -6.6); B.ekle(K.ahsapK, kutu(.06, .06, .9), e.x + s * 2.4, 2, -6.6); } for (const dz of [-.35, .35]) { B.ekle(K.siyah, sil(.005, .005, 4.8, 4), e.x, 2.02, -6.6 + dz, 0, 0, PI / 2); let x = -2.1; while (x < 1.6) { const w = .35 + rnd() * .7, h = .45 + rnd() * .7; B.ekle([K.beyaz, K.perde, K.carsaf][Math.floor(rnd() * 3)], new T.PlaneGeometry(w, h, 4, 3), e.x + x + w / 2, 2 - h / 2, -6.6 + dz); x += w + .12; } } }
+    else { B.kati(K.ahsap, kutu(2, 2, 1.6), e.x - 1.8, 1.09, -7.2); for (const s of [-1, 1]) B.ekle(K.kiremit, kutu(2.3, .06, 1.05), e.x - 1.8, 2.28, -7.2 + s * .47, s * .5); B.ekle(K.ahsapK, kutu(.75, 1.6, .05), e.x - 1.8, .92, -6.38); for (let i = 0; i < 3; i++) for (let j = 0; j < 9; j++) B.ekle(j % 4 ? K.yesil : K.kirmizi, new T.SphereGeometry(.09 + rnd() * .06, 7, 5), e.x + .6 + j * .32, .17, -7.6 + i * .6); } });
   // bahçe duvarları
-  for (const e of evler) for (const [a, b] of [[-6.6, 1.0], [2.7, 6.6]]) { const w = b - a, x = e.x + (a + b) / 2; B.kati(K.tugla, kutu(w, .62, .2), x, .38, 6.05); B.ekle(K.beton, yk(w + .06, .07, .28, .015), x, .72, 6.05); for (let i = 0; i <= w / .14; i++) B.ekle(K.demir, sil(.009, .009, .5, 6), e.x + a + .04 + i * .14, 1.0, 6.05); B.ekle(K.demir, kutu(w, .025, .03), x, 1.2, 6.05); }
+  for (const e of evler) for (const [a, b] of [[-6.6, 1.0], [2.7, 6.6]]) { const w = b - a, x = e.x + (a + b) / 2, dz = 6.05 + e.z; B.kati(K.tugla, kutu(w, .62, .2), x, .38, dz); B.ekle(K.beton, yk(w + .06, .07, .28, .015), x, .72, dz); for (let i = 0; i <= w / .14; i++) B.ekle(K.demir, sil(.009, .009, .5, 6), e.x + a + .04 + i * .14, 1.0, dz); B.ekle(K.demir, kutu(w, .025, .03), x, 1.2, dz); }
   // sokak lambaları + ışık havuzu
-  for (const x of [-42, -28, -14, 0, 14, 28, 42]) { B.ekle(K.demir, sil(.05, .08, 5, 12), x, 2.5, 7.7); B.ekle(K.demir, boru([[x, 4.9, 7.7], [x, 5.3, 8], [x, 5.4, 8.8]], .035, 12)); B.ekle(K.demir, yk(.2, .08, .5, .03), x, 5.4, 9.0); B.ekle(K.sokakAmpul, kutu(.14, .02, .36), x, 5.355, 9.0); B.engel(x - .08, 0, 7.62, x + .08, 5, 7.78); B.ekle(isikHavuzu(), new T.PlaneGeometry(11, 9), x, .012, 9.4, -PI / 2); out.lambalar.push(V(x, 5.1, 9)); }
+  for (const zo of ZS) for (const x of [-56, -42, -28, -14, 0, 14, 28, 42, 56]) { B.ekle(K.demir, sil(.05, .08, 5, 12), x, 2.5, (7.7 + zo)); B.ekle(K.demir, boru([[x, 4.9, (7.7 + zo)], [x, 5.3, 8 + zo], [x, 5.4, 8.8 + zo]], .035, 12)); B.ekle(K.demir, yk(.2, .08, .5, .03), x, 5.4, 9 + zo); B.ekle(K.sokakAmpul, kutu(.14, .02, .36), x, 5.355, 9 + zo); B.engel(x - .08, 0, (7.62 + zo), x + .08, 5, 7.78 + zo); B.ekle(isikHavuzu(), new T.PlaneGeometry(11, 9), x, .012, 9.4 + zo, -PI / 2); out.lambalar.push(V(x, 5.1, 9 + zo)); }
+  // arka bahçe ve kapı lambaları
+  for (const e of evler) if (!e.sira) { const x = e.x + 6.9; B.ekle(K.demir, sil(.025, .035, 2.3, 8), x, 1.2, -9.5); B.ekle(K.sokakAmpul, new T.SphereGeometry(.07, 12, 8), x, 2.4, -9.5); B.ekle(isikHavuzu(), new T.PlaneGeometry(6, 6), x, .1, -9.2, -PI / 2); out.lambalar.push(V(x, 2.35, -9.3)); }
   // direk telleri
-  for (const [y, z] of [[6.2, 15.8], [6.4, 16], [6.0, 15.9]]) for (let i = -3; i < 3; i++) B.ekle(K.siyah, boru([[i * 16, y, z], [i * 16 + 8, y - .5, z], [i * 16 + 16, y, z]], .012, 14)); for (let i = -3; i <= 3; i++) { B.ekle(K.ahsapK, sil(.1, .13, 7, 10), i * 16, 3.5, 15.9); B.ekle(K.ahsapK, kutu(.1, .1, 1), i * 16, 6.1, 15.9); }
+  for (const [y, z] of [[6.2, 15.8], [6.4, 16], [6.0, 15.9]]) for (let i = -4; i < 4; i++) B.ekle(K.siyah, boru([[i * 16, y, z], [i * 16 + 8, y - .5, z], [i * 16 + 16, y, z]], .012, 14)); for (let i = -4; i <= 4; i++) { B.ekle(K.ahsapK, sil(.1, .13, 7, 10), i * 16, 3.5, 15.9); B.ekle(K.ahsapK, kutu(.1, .1, 1), i * 16, 6.1, 15.9); }
   // karşı sıra + arka fon
-  const cepheler = [0x8d8273, 0x77828a, 0x93796a, 0x80876f, 0x8a8a8a]; out.golgelik = evler.map(e => [e.x - 4.45, .1, -3.95, e.x + 4.45, 3.2, 3.95]).concat(evler.map(e => [e.x - 4.45, 3.1, -1.8, e.x + 4.45, 4.5, 1.8])); out.tac = [];
-  for (let i = -5; i <= 5; i++) { const h = 6 + Math.floor(rnd() * 3) * 3; out.golgelik.push([i * 10 - 4.6, 0, 17, i * 10 + 4.6, h, 24]); const m = pbr('siva', 3, {color: cepheler[Math.floor(rnd() * 5)], roughness: .95}); B.ekle(m, kutu(9.2, h, 7), i * 10, h / 2, 20.5); B.ekle(K.beton, kutu(9.5, .2, 7.3), i * 10, h + .1, 20.5); for (let f = 0; f < h / 3; f++) for (let k = 0; k < 3; k++) { const yan = rnd(); B.ekle(yan < .28 ? K.sicak : yan < .36 ? K.soguk : K.siyah, new T.PlaneGeometry(1.15, 1.3), i * 10 - 3 + k * 3, f * 3 + 1.7, 16.98, 0, PI); B.ekle(K.beyaz, kutu(1.35, .08, .16), i * 10 - 3 + k * 3, f * 3 + 1.0, 16.95); if (rnd() < .3) { B.ekle(K.beton, kutu(2.2, .12, .9), i * 10 - 3 + k * 3, f * 3 + .55, 16.6); for (let q = 0; q < 12; q++) B.ekle(K.demir, sil(.01, .01, .8, 4), i * 10 - 4 + k * 3 + q * .18, f * 3 + 1, 16.18); } } }
-  B.engel(-L, 0, 16.9, L, 30, 24); const AR = std({color: 0x76808f, roughness: 1}); for (const s of [-1, 1]) { B.ekle(AR, kutu(6, 14, 46), s * (L - 1), 7, 4); } for (let i = -6; i <= 6; i++) { const h = 5 + rnd() * 6; B.ekle(AR, kutu(8, h, 5), i * 9, h / 2, -22); for (let k = 0; k < 5; k++) if (rnd() < .5) B.ekle(K.sicak, new T.PlaneGeometry(.8, 1), i * 9 - 3 + k * 1.5, 1.6 + Math.floor(rnd() * h / 3) * 2.6, -19.48); }
+  const cepheler = [0x8d8273, 0x77828a, 0x93796a, 0x80876f, 0x8a8a8a]; out.golgelik = evler.map(e => [e.x - 4.45, .1, e.z - 3.95, e.x + 4.45, 3.2, e.z + 3.95]).concat(evler.map(e => [e.x - 4.45, 3.1, e.z - 1.8, e.x + 4.45, 4.5, e.z + 1.8])); out.tac = [];
+  for (let i = -7; i <= 7; i++) { const h = 6 + Math.floor(rnd() * 3) * 3; out.golgelik.push([i * 10 - 4.6, 0, 17, i * 10 + 4.6, h, 24]); const m = pbr('siva', 3, {color: cepheler[Math.floor(rnd() * 5)], roughness: .95}); B.ekle(m, kutu(9.2, h, 7), i * 10, h / 2, 20.5); B.ekle(K.beton, kutu(9.5, .2, 7.3), i * 10, h + .1, 20.5); for (let f = 0; f < h / 3; f++) for (let k = 0; k < 3; k++) { const yan = rnd(); B.ekle(yan < .28 ? K.sicak : yan < .36 ? K.soguk : K.siyah, new T.PlaneGeometry(1.15, 1.3), i * 10 - 3 + k * 3, f * 3 + 1.7, 16.98, 0, PI); B.ekle(K.beyaz, kutu(1.35, .08, .16), i * 10 - 3 + k * 3, f * 3 + 1.0, 16.95); if (rnd() < .3) { B.ekle(K.beton, kutu(2.2, .12, .9), i * 10 - 3 + k * 3, f * 3 + .55, 16.6); for (let q = 0; q < 12; q++) B.ekle(K.demir, sil(.01, .01, .8, 4), i * 10 - 4 + k * 3 + q * .18, f * 3 + 1, 16.18); } } }
+  B.engel(-L, 0, 16.9, L, 30, 24); const AR = std({color: 0x76808f, roughness: 1}); for (const s of [-1, 1]) { B.ekle(AR, kutu(6, 14, 84), s * (L - 1), 7, -14); } for (let i = -8; i <= 8; i++) { const h = 5 + rnd() * 6; B.ekle(AR, kutu(8, h, 5), i * 9, h / 2, SIRA2 - 22); for (let k = 0; k < 5; k++) if (rnd() < .5) B.ekle(K.sicak, new T.PlaneGeometry(.8, 1), i * 9 - 3 + k * 1.5, 1.6 + Math.floor(rnd() * h / 3) * 2.6, SIRA2 - 19.48); }
   // yuva: su dolu kova + leğen
   const yx = -7, yz = 6.95; B.ekle(K.plastik, torna([[0, .01], [.13, .01], [.17, .3], [.185, .3], [.185, .315], [.16, .312], [.12, .025], [0, .025]]), yx + 7.9, .12, yz); B.ekle(K.su, new T.CircleGeometry(.162, 30), yx + 7.9, .38, yz, -PI / 2); B.ekle(K.metal, boru([[.72, .42, yz], [.75, .28, yz + .16], [.9, .2, yz + .21], [1.05, .28, yz + .16], [1.08, .42, yz]], .004)); out.yuva = V(.9, .52, yz); out.kovalar = [[.38, .02, 1], [1.4, .05, 1.15], [.62, .42, .8], [1.2, .42, .9]].map(([x, dz, o]) => { const q = new T.Group(), C = new Insaat(); C.ekle(o > 1 ? K.demir : K.plastik, torna([[0, .01], [.13, .01], [.17, .3], [.185, .3], [.185, .315], [.16, .312], [.12, .025], [0, .025]]), 0, 0, 0); C.ekle(K.su, new T.CircleGeometry(.162, 24), 0, .26, 0, -PI / 2); C.bitir(q, true); q.position.set(x, .12, yz + dz); q.scale.setScalar(o); q.visible = false; g.add(q); return q; });
   // çöp konteyneri
   B.kati(K.yesil, yk(1.3, .9, .85, .04), -17.6, .65, 7.2); B.ekle(K.demir, yk(1.36, .06, .9, .02), -17.6, 1.13, 7.2, .06);
-  out.kutular = B.kutular; B.bitir(g, true, 14); sahne.add(g);
+  // evlerin dış kabuğu sokakla birlikte çizilir: ev başına ayrı çağrı gitmez
+  for (const e of evler) { for (const [mt, l] of e.kabuk) { if (!B.m.has(mt)) B.m.set(mt, []); for (const q of l) B.m.get(mt).push(q.translate(e.x, .16, e.z)); } e.kabuk = null; }
+  out.kutular = B.kutular; B.bitir(g, true, 36); sahne.add(g);
   (async () => {
-    const a = await model('agac'); const yer = [[0, 1.6], [14, 2.6], [-14, 2.2], [28, 1.2], [-28, 3], [7, -9], [-9, -8.5], [22, -8]]; for (const [x, z] of yer) out.tac.push([V(x, 2.9, z), 1.9]);
-    for (const [x, z] of yer) { const lod = new T.LOD(), s = .2 + rnd() * .03; for (const [n, d] of [['LOD1', 0], ['LOD2', 16]]) { const q = new T.Group(); a.scene.traverse(m => { if (m.isMesh && m.name.includes(n)) { const c = m.clone(); c.castShadow = true; c.receiveShadow = true; if (c.material.name == 'leaf') { c.material.color.set(0x9fb38a); c.material.side = 2; c.material.shadowSide = 2; } q.add(c); } }); lod.addLevel(q, d); } lod.position.set(x, .5, z); lod.scale.setScalar(s); lod.rotation.y = rnd() * 6; g.add(lod); }
-    const c = kopya(await model('araba'), m => { if (/plate|emblem/i.test(m.name)) m.visible = false; m.material.side = 2; }); koy(c, -13.5 + rnd() * 3, 0, 9.6, PI / 2, 1); g.add(c); out.kutular.push([c.position.x - 2.1, 0, 8.6, c.position.x + 2.1, .75, 10.7], [c.position.x - 1.1, .7, 8.9, c.position.x + 1.1, 1.12, 10.4]);
-    const b = await model('bitki'); for (const e of evler) { const p = koy(kopya(b), e.x + 2.95, .12, 4.0, rnd() * 6, .95); g.add(p); }
+    const a = await model('agac'); const yer = [[0, 1.6], [14, 2.6], [-14, 2.2], [28, 1.2], [-28, 3], [7, -9], [-9, -8.5], [22, -8], [-36, -7], [42, 2.2], [36, -8.2], [-42, 1.6], ...[[0, 2], [14, 1.4], [-14, 2.8], [28, 2.4], [-28, 1.8], [42, 2.8], [-42, 2.4], [7, -7], [-21, -8], [35, -7.5]].map(([x, z]) => [x, z + SIRA2])]; for (const [x, z] of yer) out.tac.push([V(x, 2.9, z), 1.9]);
+    // ağaç, araba ve saksılar tek seferde çizilir; yakın ağaç ayrıntılı, uzak ağaç sade
+    const cok = (o, l, yaz) => { o.updateMatrixWorld(true); const c = []; o.traverse(m => { if (!m.isMesh || !m.visible) return; const e = new T.InstancedMesh(m.geometry, m.material, l.length); l.forEach((q, i) => e.setMatrixAt(i, q.clone().multiply(m.matrixWorld))); e.castShadow = m.castShadow; e.receiveShadow = true; e.frustumCulled = false; e.userData.k = m.matrixWorld.clone(); g.add(e); c.push(e); yaz?.(e, m); }); return c; }, yerM = (x, y, z, ry, s2 = 1) => new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromAxisAngle(V(0, 1, 0), ry), V(s2, s2, s2));
+    const agc = yer.map(([x, z]) => ({p: V(x, 1.7, z), m: yerM(x, .5, z, rnd() * 6, .2 + rnd() * .03)})), agM = ['LOD1', 'LOD2'].map(n => { const c = []; a.scene.updateMatrixWorld(true); a.scene.traverse(m => { if (!m.isMesh || !m.name.includes(n)) return; if (m.material.name == 'leaf') { m.material.color.set(0x9fb38a); m.material.side = 2; m.material.shadowSide = 2; } const e = new T.InstancedMesh(m.geometry, m.material, agc.length); e.castShadow = e.receiveShadow = true; e.frustumCulled = false; e.userData.k = m.matrix.clone(); g.add(e); c.push(e); }); return c; }), mt = new T.Matrix4();
+    out.agacBak = p => { const yk2 = agc.map(t => t.p.distanceTo(p) < 16); agM.forEach((c, i) => { for (const e of c) { let n = 0; agc.forEach((t, j) => { if (yk2[j] == !i) e.setMatrixAt(n++, mt.multiplyMatrices(t.m, e.userData.k)); }); e.count = n; e.visible = n > 0; e.instanceMatrix.needsUpdate = true; } }); }; out.agacBak(V(0, 1, 7));
+    const ar = kopya(await model('araba'), m => { if (/plate|emblem/i.test(m.name)) m.visible = false; m.material.side = 2; }), al = [[-13.5, 0], [22, SIRA2], [-34, SIRA2]].map(([x0, zo]) => { const x = x0 + rnd() * 3; out.kutular.push([x - 2.1, 0, 8.6 + zo, x + 2.1, .75, 10.7 + zo], [x - 1.1, .7, 8.9 + zo, x + 1.1, 1.12, 10.4 + zo]); return yerM(x, 0, 9.6 + zo, PI / 2); }); cok(ar, al);
+    cok(kopya(await model('bitki')), evler.map(e => yerM(e.x + 2.95, .12, e.z + 4, rnd() * 6, .95)));
   })();
   return out;
 }

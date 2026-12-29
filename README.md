@@ -2,16 +2,33 @@
 
 # Sivrisinek
 
-Birinci şahıs 3D sivrisinek oyunu. Bir kasaba, 40 bina, 405 kişi ve sen. Nereye nasıl girileceğini kimse söylemez.
+Birinci şahıs 3D sivrisinek oyunu. Mahalle ilaçlandı, geriye bir sen kaldın. Ev ev gez, damarı bul, kanı em, tokattan kaç, sabah gazetesine çık.
+
+Şu an ilk üç bölüm var: Son sinek, Söylenti, Efsane.
 
 Oyna: https://huseyincinarmacar59-cell.github.io/sivrisinek/
 
 ## İki mod
 
-- **Açık dünya:** yuvarlak bir kasaba. Evlere kendi yolunu bul, kan em, çatıdaki yuvana götür, sineğine parça tak: jet motoru, matkap, kask, disko topu, sahte bıyık ve dahası. İnsanlar seni adım adım fark eder, kaybedince arar.
-- **Tycoon:** hikaye ve görev yok. Birini ısır, evi senin olsun, sinek yerleştir, sürün kan toplasın. Yeni sokaklar aç; oyun kapalıyken de kan birikir.
+- **Hikaye:** bölümler, görevler, defter. Gazete oyunu bölmez, yuvada durur, istersen okursun.
+- **Tycoon:** hikaye ve görev yok. Birini ısır, evi senin olsun, sinek yerleştir, sürün kan toplasın. Yeni mahalleler aç; oyun kapalıyken de kan birikir.
 
 Her modun kaydı ayrıdır ve tarayıcıda durur, iki eski yedeği de tutulur. Ayarlar'dan dosyaya indirip başka cihazda yükleyebilirsin.
+
+## Mahalle ve zaman
+
+- Arka arkaya iki sokak, 16 ev. Arada bahçeler ve geçitler var.
+- Zaman durmadan akar: gece 6, gündüz 4 dakika. Sabah insanlar dışarı çıkar, akşam eve döner.
+- Gündüz kan 1.5 kat. Kaldırımda yürüyenler, bahçe çayı, çiçek özü, su birikintileri. Güneş yorar, yüksekte kuş kapar, bahçe aralarında örümcek ağı var.
+- Hikaye bitince her biri daha zor olan sonsuz mahalleler açılır.
+
+## Fark edilme
+
+İnsan önce kulak kabartır, sonra eliyle vurur, sonra kalkıp arar ve komşuyu uyarır. Saklanırsan pes eder.
+
+## Modifiye
+
+Yuvadan açılır. Kanat, hortum, göz, gövde ve saçmalık parçaları kanla alınır. Saçmalık parçaları F tuşu ya da ekrandaki düğmeyle kullanılır.
 
 ## Kontroller
 
@@ -20,11 +37,10 @@ Her modun kaydı ayrıdır ve tarayıcıda durur, iki eski yedeği de tutulur. A
 | Uçmak | W A S D, E yüksel, Q alçal, Shift hızlan | Sol çubuk, Yüksel, Hızlan |
 | Bakmak | Fare | Ekranı kaydır |
 | Konmak | Sol tık ya da boşluk | Kon |
-| Tende yürümek (açık dünya) | W A S D | Sol çubuk |
-| Damar bulmak (Tycoon) | Konunca fareyi gezdir, nabzı dinle | Konunca parmağını kaydır |
-| Emmek | Sol tıkı basılı tut, bastıkça derine iner | Em düğmesini basılı tut |
-| Saçma parça | F | Sağdaki düğme |
-| Kaçmak | Sağ tık ya da E (Tycoon'da W da olur) | Uç |
+| Damar bulmak | Konunca fareyi gezdir, nabzı dinle | Konunca parmağını kaydır |
+| Emmek | Sol tıkı basılı tut | Em düğmesini basılı tut |
+| Kaçmak | W ya da sağ tık | Uç |
+| Saçmalık parçası | F | Ekrandaki düğme |
 
 ## Bilgisayarda çalıştırmak
 
@@ -33,18 +49,15 @@ Kurulum yok. Klasörde `python -m http.server` çalıştır, tarayıcıda `http:
 ## Dosyalar
 
 - `js/oyun.js` döngü, uçuş, damar bulma, yuva, kontroller
-- `js/kasaba.js` açık dünya: yollar, insanların günü, çarpışma
-- `js/modifiye.js` sineğe takılan parçalar
-- `js/bina.js` binalar, pencereler, kapılar, merdivenler
-- `js/daire.js` dairelerin ve dükkanların içi
-- `js/dunya.js` Tycoon sokağı, evler, ortak malzemeler
+- `js/dunya.js` sokak, evler, eşyalar
 - `js/gunduz.js` gündüz: güneş, kuş, örümcek, birikintiler, çiçekler
 - `js/tycoon.js` Tycoon ekonomisi
+- `js/modifiye.js` parçalar ve etkileri
 - `js/kayit.js` kayıt, yedek, dosyadan yükleme
 - `js/insan.js` insanların davranışı, tokat, raket, terlik, sprey
 - `js/efekt.js` yansıma, bloom, renk ayarı, deri ve damar çizimi
 - `js/ses.js` sesler
-- `js/hikaye.js` mahalleli ve metinler
+- `js/hikaye.js` bölümler, mahalleli, görevler, gazete metinleri
 - `js/oyala.js` yüklenirken oynanan küçük sinek
 - `assets/h/` telefon için hafif modeller
 
