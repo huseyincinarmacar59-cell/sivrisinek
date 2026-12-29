@@ -15,12 +15,12 @@ export function yaz(m, D) {
 }
 export const ayarOku = () => { let a = {}; try { a = JSON.parse(al(K + 'ayar') ?? al(ESKI) ?? '{}') ?? {}; } catch {} return Object.fromEntries(AYAR.filter(k => a[k] !== undefined).map(k => [k, a[k]])); };
 export const ayarYaz = D => { try { koy(K + 'ayar', JSON.stringify(Object.fromEntries(AYAR.map(k => [k, D[k]])))); } catch {} };
-export const sonMod = v => { if (v) try { koy(K + 'mod', v); } catch {} return al(K + 'mod') == 'tycoon' ? 'tycoon' : 'hikaye'; };
+export const sonMod = v => { if (v) try { koy(K + 'mod', v); } catch {} return al(K + 'mod') == 'tycoon' ? 'tycoon' : 'acik'; };
 /* Aynı mod başka sekmede açılırsa bu sekme yazmayı bırakır, yoksa eski kayıt yenisini ezer */
 export const izle = (m, f) => addEventListener('storage', e => { if (!kapali && e.key == K + m() && e.newValue) { kapali = true; f(); } });
 export const kalici = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch {} };
-export const dosya = () => new Blob([JSON.stringify({oyun: 'sivrisinek', tarih: new Date().toISOString(), hikaye: oku('hikaye'), tycoon: oku('tycoon')})], {type: 'application/json'});
+export const dosya = () => new Blob([JSON.stringify({oyun: 'sivrisinek', tarih: new Date().toISOString(), acik: oku('acik'), hikaye: oku('hikaye'), tycoon: oku('tycoon')})], {type: 'application/json'});
 export function yukle(metin) {
-  let o; try { o = JSON.parse(metin); } catch { return null; } if (o?.oyun != 'sivrisinek') return null; const l = ['hikaye', 'tycoon'].filter(m => coz(JSON.stringify(o[m] ?? null))); if (!l.length) return null;
+  let o; try { o = JSON.parse(metin); } catch { return null; } if (o?.oyun != 'sivrisinek') return null; const l = ['acik', 'hikaye', 'tycoon'].filter(m => coz(JSON.stringify(o[m] ?? null))); if (!l.length) return null;
   for (const m of l) { yedek[m] = 0; yaz(m, o[m]); } kapali = true; return l;
 }

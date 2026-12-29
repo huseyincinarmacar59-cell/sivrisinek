@@ -3,7 +3,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {yama, Yansima} from './efekt.js?v=9';
+import {yama, Yansima} from './efekt.js?v=10';
 
 // GLTFLoader dokuları <img> ile açsın diye (sandbox'ta blob fetch kapalı olabilir)
 try { window.createImageBitmap = undefined; } catch {}
@@ -19,16 +19,16 @@ export function doku(ad, olcek = 1, renk = true, uz = 'webp') {
   const t = TL.load(`assets/${Q.dusuk && HDOKU.has(ad) ? 'h/' : ''}tex/${ad}.${uz}`); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.setScalar(1 / olcek); t.anisotropy = Q.aniso; if (renk) t.colorSpace = T.SRGBColorSpace; texs.set(k, t); return t;
 }
 export const rasgele = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const std = o => new T.MeshStandardMaterial(o);
-const pbr = (ad, olcek, o = {}, n = ad + '_n', ns = 1) => std({map: doku(ad, olcek), normalMap: doku(n, olcek, false), normalScale: new T.Vector2(ns, ns), ...o});
-const isik = (c, g) => std({color: 0, emissive: c, emissiveIntensity: g, roughness: 1});
+export const std = o => new T.MeshStandardMaterial(o);
+export const pbr = (ad, olcek, o = {}, n = ad + '_n', ns = 1) => std({map: doku(ad, olcek), normalMap: doku(n, olcek, false), normalScale: new T.Vector2(ns, ns), ...o});
+export const isik = (c, g) => std({color: 0, emissive: c, emissiveIntensity: g, roughness: 1});
 
 /* Geometriler (UV'ler metre cinsinden) */
 export function kutu(w, h, d) { const g = new T.BoxGeometry(w, h, d), u = g.attributes.uv, s = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < 24; i++) { const k = s[i >> 2]; u.setXY(i, u.getX(i) * k[0], u.getY(i) * k[1]); } return g; }
-const yk = (w, h, d, r = .02, s = 3) => { const g = new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01)); const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i)); if (a > b && a > c) u.setXY(i, p.getZ(i), p.getY(i)); else if (b > c) u.setXY(i, p.getX(i), p.getZ(i)); else u.setXY(i, p.getX(i), p.getY(i)); } return g; };
-const sil = (r1, r2, h, s = 20) => new T.CylinderGeometry(r1, r2, h, s);
-const torna = (pts, s = 28) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), s);
-const boru = (pts, r, s = 24) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p))), s, r, 8);
+export const yk = (w, h, d, r = .02, s = 3) => { const g = new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01)); const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i)); if (a > b && a > c) u.setXY(i, p.getZ(i), p.getY(i)); else if (b > c) u.setXY(i, p.getX(i), p.getZ(i)); else u.setXY(i, p.getX(i), p.getY(i)); } return g; };
+export const sil = (r1, r2, h, s = 20) => new T.CylinderGeometry(r1, r2, h, s);
+export const torna = (pts, s = 28) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), s);
+export const boru = (pts, r, s = 24) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p))), s, r, 8);
 
 /* Aynı malzemeli parçaları tek çizimde birleştirir */
 export class Insaat {
@@ -46,7 +46,7 @@ export class Insaat {
     for (const [mat, l] of gr) { const g = l.length > 1 ? mergeGeometries(l) : l[0]; const e = new T.Mesh(g, mat); const say = mat.transparent; e.castShadow = golge && !say && !mat.userData.golgesiz; e.receiveShadow = !say; grup.add(e); } this.m.clear(); return grup; }
 }
 function lekeMat() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.55, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}); }
-let LEKE; const leke = (B, x, y, z, w, d) => B.ekle(LEKE ??= lekeMat(), new T.PlaneGeometry(w * 1.35, d * 1.35), x, y, z, -PI / 2);
+let LEKE; export const leke = (B, x, y, z, w, d) => B.ekle(LEKE ??= lekeMat(), new T.PlaneGeometry(w * 1.35, d * 1.35), x, y, z, -PI / 2);
 let HAVUZ; export const isikHavuzu = () => { if (HAVUZ) return HAVUZ; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,110,.55)'); g.addColorStop(.4, 'rgba(255,165,80,.2)'); g.addColorStop(1, 'rgba(255,140,50,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return HAVUZ = new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3}); };
 
 /* Malzemeler */
@@ -63,11 +63,11 @@ let K; export function malzeme() {
   };
 }
 
-const kopya = (g, yaz) => { const o = g.scene.clone(true); o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (m.material.transmission) { m.material.transmission = 0; m.material.transparent = true; m.material.opacity = .22; m.material.depthWrite = false; m.material.roughness = .03; } m.castShadow = !m.material.transparent; m.receiveShadow = true; yaz?.(m); } }); return o; };
+export const kopya = (g, yaz) => { const o = g.scene.clone(true); o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (m.material.transmission) { m.material.transmission = 0; m.material.transparent = true; m.material.opacity = .22; m.material.depthWrite = false; m.material.roughness = .03; } m.castShadow = !m.material.transparent; m.receiveShadow = true; yaz?.(m); } }); return o; };
 const koy = (o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); return o; };
 
 /* Delikli duvar: eksen 'x' (ön/arka) ya da 'z' (yan). Açıklıklar [a0,a1,y0,y1] */
-function duvar(B, mat, eks, a0, a1, h, sabit, kal, acik, engel) {
+export function duvar(B, mat, eks, a0, a1, h, sabit, kal, acik, engel) {
   const xs = [a0, ...acik.flatMap(o => [o[0], o[1]]), a1].sort((p, q) => p - q);
   const p = (u0, u1, y0, y1) => { if (u1 - u0 < .001 || y1 - y0 < .001) return; const g = eks == 'x' ? kutu(u1 - u0, y1 - y0, kal) : kutu(kal, y1 - y0, u1 - u0), c = (u0 + u1) / 2; const at = g.attributes.uv; const X = eks == 'x' ? c : sabit, Z = eks == 'x' ? sabit : c;
     const n = g.attributes.normal, ps = g.attributes.position; for (let i = 0; i < 24; i++) { if (Math.abs(n.getY(i)) < .5) at.setXY(i, ps.getX(i) + X + ps.getZ(i) + Z, ps.getY(i) + (y0 + y1) / 2); }
