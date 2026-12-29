@@ -1,14 +1,14 @@
 // Oyun döngüsü: uçuş, konma, kan emme, tehlikeler, yuva, kontroller
 import * as T from 'three';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
-import {Boru, damarU, damarUzak} from './efekt.js?v=8';
-import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu} from './dunya.js?v=8';
-import {insanKur, BOLGE} from './insan.js?v=8';
-import * as kayit from './kayit.js?v=8';
-import * as Y from './tycoon.js?v=8';
-import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=8';
-import {ses} from './ses.js?v=8';
-import {BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=8';
+import {Boru, damarU, damarUzak} from './efekt.js?v=9';
+import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu} from './dunya.js?v=9';
+import {insanKur, BOLGE} from './insan.js?v=9';
+import * as kayit from './kayit.js?v=9';
+import * as Y from './tycoon.js?v=9';
+import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=9';
+import {ses} from './ses.js?v=9';
+import {BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=9';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
 const DOK = matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0;
 
@@ -194,7 +194,7 @@ const kovaYaz = () => sokak.kovalar?.forEach((k, i) => k.visible = TY() && D.kra
 /* Gazete: hikaye ve gece sonu buradan anlatılır */
 function gazeteAc([baslik, alt, dip], ust, dugme, devam, gorevler, ikinci) { const k2 = $('gzK2'); k2.hidden = !ikinci; if (ikinci) { k2.textContent = ikinci[0]; k2.onclick = () => { $('gazete').hidden = true; ikinci[1](); }; } mod = 'gazete'; birak(); $('gzU').textContent = ust; $('gzB').textContent = baslik; $('gzA').textContent = alt; $('gzD').textContent = dip ?? ''; $('gzF').replaceChildren(foto); $('gzG').replaceChildren(...(gorevler ? [el('b', '', 'Bu gece'), gorevListe()] : [])); const k = $('gzK'); k.textContent = dugme; k.onclick = () => { $('gazete').hidden = true; devam(); }; for (const p of ['yuva', 'olum', 'ayar']) $(p).hidden = true; $('gazete').hidden = false; $('gazete').scrollTop = 0; k.focus({preventScroll: true}); }
 /* Gündüz ve gece arasında geçiş: ışık, gökyüzü, insanların yeri */
-const kanMax = () => 25 + D.mide * 1.5; function gunYeri(e) { const i = e.insan, y = gd.yer; if (!y) return; const s = {salon: 0, mutfak: 1, salon2: 2}[e.ad]; if (s != null) i.disariAl('cay', y[s]); else if (e.tema == 'yatak') { const a = e.cesit; i.disariAl('yol', {p: V(a ? 12 : -10, .12, a ? 15.3 : 7.32), ry: 0, yon: a ? -1 : 1}); } else i.disariAl('ic'); for (const m of i.agler) { const q = m.material; q.userData.oda ??= q.envMap; if (i.disarda) q.envMap = null; q.userData.dis = !!i.disarda; } }
+const kanMax = () => 25 + D.mide * 1.5; function gunYeri(e) { const i = e.insan, y = gd.yer; if (!y) return; const s = {salon: 0, mutfak: 1, salon2: 2}[e.ad]; if (s != null) i.disariAl('cay', y[s]); else if (e.tema == 'yatak') { const a = e.cesit; i.disariAl('yol', {p: V(a ? 12 : -10, .12, a ? 15.3 : 7.4), ry: 0, yon: a ? -1 : 1}); } else i.disariAl('ic'); for (const m of i.agler) { const q = m.material; q.userData.oda ??= q.envMap; if (i.disarda) q.envMap = null; q.userData.dis = !!i.disarda; } }
 function gunOrtam() { if (gunOrt) return; const s = new T.Scene(), m = new T.Mesh(gok.geometry, gok.material); m.frustumCulled = false; s.add(m); const rt = new T.WebGLCubeRenderTarget(128, {type: T.HalfFloatType}), c = new T.CubeCamera(.1, 100, rt); s.add(c); c.update(r, s); gunOrt = pm.fromCubemap(rt.texture).texture; rt.dispose(); }
 function gunAyar(g) {
   G.gun = g; const K = malzeme(), u = gok.material.uniforms; u.gun.value = g ? 1 : 0; u.safak.value = 0; u.ay.value.copy(g ? GUNES : AY); U.gun.value = g ? 1 : 0; if (g) gunOrtam(); sahne.environment = g ? gunOrt : geceOrt; sahne.environmentIntensity = g ? 1.15 : .55;
