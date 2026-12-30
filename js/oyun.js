@@ -1,15 +1,15 @@
 // Oyun döngüsü: uçuş, konma, kan emme, tehlikeler, yuva, kontroller
 import * as T from 'three';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
-import {Boru, damarU, damarUzak} from './efekt.js?v=12';
-import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu, SIRA2} from './dunya.js?v=12';
-import {insanKur, BOLGE} from './insan.js?v=12';
-import * as kayit from './kayit.js?v=12';
-import * as Y from './tycoon.js?v=12';
-import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=12';
-import * as Mo from './modifiye.js?v=12';
-import {ses} from './ses.js?v=12';
-import {kisiOf, defterK, BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=12';
+import {Boru, damarU, damarUzak} from './efekt.js?v=13';
+import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu, SIRA2} from './dunya.js?v=13';
+import {insanKur, BOLGE} from './insan.js?v=13';
+import * as kayit from './kayit.js?v=13';
+import * as Y from './tycoon.js?v=13';
+import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=13';
+import * as Mo from './modifiye.js?v=13';
+import {ses} from './ses.js?v=13';
+import {kisiOf, defterK, BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=13';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
 const DOK = matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0;
 
@@ -47,7 +47,7 @@ let geceOrt = null, gunOrt = null, envTamam; const envHazir = new Promise(f => e
 /* Oyuncu */
 const P = {p: V(), v: V(), yaw: 0, pit: 0, durum: 'uc', kapa: null, n: V(0, 1, 0), karin: 0, can: 100, hortum: 0, ilgi: 0, emiyor: false, kork: 0};
 const MIDE = () => Math.round((tk('depo') ? 1.25 : 1) * (10 + Math.min(5, D.mide) * 5 + Math.max(0, D.mide - 5) * 4)), HIZ = () => (1.55 + et(D.hiz) * 1.75) * (tk('baykus') ? .93 : 1) * (tk('depo') ? .95 : 1);
-const kosar = () => tus.ShiftLeft || tus.ShiftRight || hizBas, gurultu = () => (1 - et(D.sessiz) * .6) * (tk('baykus') ? .6 : tk('pervane') ? 1.3 : tk('jet') ? (kosar() ? 1.9 : 1.12) : 1) + (P.gur ?? 0);
+const kosar = () => tus.ShiftLeft || tus.ShiftRight || hizBas, parcaSes = () => (tk('baykus') ? .6 : tk('pervane') ? 1.3 : tk('jet') ? (kosar() ? 1.9 : 1.12) : 1), gurultu = () => (1 - et(D.sessiz) * .6) * parcaSes() + (P.gur ?? 0);
 /* Kendi bacakların ve hortumun */
 const govde = new T.Group(); cam.add(govde); govdeY = d => govde.position.y = d ? -.0045 : 0; govdeY(innerWidth < innerHeight); const kM = new T.MeshStandardMaterial({color: 0x5a4028, roughness: .55, emissive: 0x2a1a0e, emissiveIntensity: .35}), kanM = new T.MeshStandardMaterial({color: 0x5a1a14, roughness: .3, emissive: 0x300000});
 const hort = new T.Mesh(new T.CylinderGeometry(.00016, .00042, .02, 8).rotateX(-Math.PI / 2).translate(0, 0, -.01), kM); hort.position.set(0, -.0082, -.0085); govde.add(hort);
@@ -360,9 +360,9 @@ function guncelle(dt) {
   uyariK = Math.max(0, uyariK - dt * 5); if (oyun) ozelKare(dt, t); isiKare();
   for (const e of evler) if (e.hazir && (e.ic.visible || e.insan.disarda || e.insan.durum != 'ev')) {
     const buEv = yakinlar.includes(e); if (!buEv && e.insan.durum == 'ev' && !(e.insan.disarda == 'yol' && e.insan.kok.visible) && (kare + evler.indexOf(e)) % 4) continue; // uzaktaki insan dörtte bir hızda hesaplanır
-    const zk = P.kapa && P.kapa.bolge == P.kapa.insan.kisi.zayif; const ol = e.insan.guncelle(buEv || e.insan.durum != 'ev' || e.insan.disarda == 'yol' && e.insan.kok.visible ? dt : dt * 4, {p: P.p, v: P.v.length(), ucuyor: P.durum == 'uc', kondu: P.kapa, emiyor: P.emiyor, damar: D2.damar, batis: D2.batis, risk: P.kapa ? BOLGE[P.kapa.bolge].risk * (zk ? .75 : 1) : 0, sessiz: et(D.sessiz) * 5.6, refleks: et(D.refleks) * 14, gun: G.gun, kanMax: kanMax(), suru: Math.min(12, D.suru), icerde: buEv, gor: buEv && P.durum != 'ten' ? (kare % 3 ? e.sonG ?? 0 : e.sonG = gorunme(e)) : 0, gur: gurultu(), yuru: false, biyik: tk('biyik'), uyku: gosteri.horla > 0 ? .3 : 1, aci: P.emiyor && P.kapa?.insan == e.insan ? (D2.damar ? .072 : .15) * BOLGE[P.kapa.bolge].risk * (zk ? .75 : 1) * (tk('uyusturan') ? .75 : tk('pipet') ? 1.15 : 1) : 0}); if (D2.batis && P.kapa?.insan == e.insan) e.insan.alarm += .05;
+    const zk = P.kapa && P.kapa.bolge == P.kapa.insan.kisi.zayif; const ol = e.insan.guncelle(buEv || e.insan.durum != 'ev' || e.insan.disarda == 'yol' && e.insan.kok.visible ? dt : dt * 4, {p: P.p, v: P.v.length(), ucuyor: P.durum == 'uc', kondu: P.kapa, emiyor: P.emiyor, damar: D2.damar, batis: D2.batis, risk: P.kapa ? BOLGE[P.kapa.bolge].risk * (zk ? .75 : 1) : 0, sessiz: et(D.sessiz) * 5.6, refleks: et(D.refleks) * 14, gun: G.gun, kanMax: kanMax(), suru: Math.min(12, D.suru), icerde: buEv, gor: buEv && P.durum != 'ten' ? (kare % 3 ? e.sonG ?? 0 : e.sonG = gorunme(e)) : 0, gur: gurultu(), yuru: false, biyik: tk('biyik'), uyku: gosteri.horla > 0 ? .3 : 1, parca: parcaSes(), agri: tk('uyusturan') ? .75 : tk('pipet') ? 1.15 : 1});
     if (ol.uyari && buEv) { uyariK = Math.max(uyariK, ol.uyari.k); uyariTip = ol.uyari.tip; }
-    for (const o of ol) { if (o == 'cagir') { for (const k of evler) if (k != e && k.hazir && k.z == e.z && Math.abs(k.x - e.x) < 15 && k.insan.durum == 'ev') { k.insan.alarm = Math.max(k.insan.alarm, .3); k.uyar = 90; } } else if (o == 'isik') { e.isikAcik = true; ses.tik(); } else if (o == 'sondur') { if (e.tema == 'yatak') e.isikAcik = false; } else if (o == 'tepki') { if (buEv) olay('tepki'); if (e.insan.disarda == 'cay') for (const k of yakinlar) if (k != e && k.insan.disarda == 'cay' && !k.insan.vurus && k.insan.kp('Spine2').distanceTo(P.p) < 1.15) k.insan.alarm = Math.max(k.insan.alarm, .93); } else if (o.kacti) { if (buEv) olay('kacti', 1, {tip: o.kacti}); } else if (o == 'iska') P.kork = .4; else if (o.ol) { if (buEv) oldur(o.ol); } else if (o.sis) sisle(o.sis, o.yon); }
+    for (const o of ol) { if (o == 'cagir') { for (const k of evler) if (k != e && k.hazir && k.z == e.z && Math.abs(k.x - e.x) < 15 && k.insan.durum == 'ev') { k.insan.alarm = Math.max(k.insan.alarm, .3); k.uyar = 90; } } else if (o == 'isik') { e.isikAcik = true; ses.tik(); } else if (o == 'sondur') { if (e.tema == 'yatak') e.isikAcik = false; } else if (o == 'tepki') { if (buEv) olay('tepki'); if (e.insan.disarda == 'cay') for (const k of yakinlar) if (k != e && k.insan.disarda == 'cay' && !k.insan.vurus && k.insan.kp('Spine2').distanceTo(P.p) < 1.15) k.insan.alarm = Math.max(k.insan.alarm, .5); } else if (o.kacti) { if (buEv) olay('kacti', 1, {tip: o.kacti}); } else if (o == 'iska') P.kork = .4; else if (o.ol) { if (buEv) oldur(o.ol); } else if (o.sis) sisle(o.sis, o.yon); }
   }
   for (const b of bulutlar) if (b.s.visible) { b.t += dt; b.v.multiplyScalar(Math.exp(-dt * 2.2)); b.s.position.addScaledVector(b.v, dt); b.s.scale.setScalar(.12 + Math.min(1.2, b.t * .42)); b.s.material.opacity = .34 * Math.max(0, 1 - b.t / 4.5); if (b.t > 4.5) b.s.visible = false; }
   surP += dt; if (TY()) { const n = Math.min(30, Y.toplamSinek(D)); if (n != D.suru && surP > 1) { const o = Math.min(10, D.suru); D.suru = n; surP = 0; if (Math.min(10, n) != o) suruKur(); } } else if (D.suru && surP > 3) { D.banka += D.suru * .05 * (1 + D.sonsuz * .1); surP = 0; }
@@ -422,7 +422,7 @@ function oyna(dt, t, ev, yakin) {
 function hud() {
   { const oz = Mo.parca(D.takili.sacma); if (oz?.sure) $('ozel').style.setProperty('--d', 1 - ozelT / oz.sure); const sa = D.zaman < GECE ? (20 + D.zaman / GECE * 10) % 24 : 6 + (D.zaman - GECE) / GUN * 14, y = `${String(Math.floor(sa)).padStart(2, '0')}.${String(Math.floor(sa % 1 * 6) * 10).padStart(2, '0')}`; if ($('saat').textContent != y) $('saat').textContent = y; }
   const s = (i, p, v) => { const e = $(i); if (e.dataset[p] != v) { e.dataset[p] = v; return e; } }; $('tup').firstElementChild.style.height = P.karin / MIDE() * 100 + '%'; const y = `${P.karin.toFixed(P.karin < 10 ? 1 : 0)} / ${MIDE()}`; if ($('kanY').textContent != y) $('kanY').textContent = y; const cr = Math.round(carpan() * deger() * 10) / 10, cy = cr > 1 ? `x${TY() ? Y.sayi(cr) : cr}` : ''; if ($('car').textContent != cy) { $('car').textContent = cy; $('car').hidden = !cy; } const a = azKaldi(); if ($('kanA').textContent != a) $('kanA').textContent = a; const c = $('can').firstElementChild; c.style.width = P.can + '%'; c.style.background = P.can < 40 ? '#ff5a3c' : '#8fdc6a';
-  const ev = evler.find(e => e.hazir && e.ice(P.p)), al = Math.max(0, ...yakinlar.map(e => e.insan.vurus ? 1 : kis((e.insan.kad ?? 0) < 2 ? e.insan.alarm / .58 : e.insan.alarm, 0, 1))), h = $('alr'); h.style.strokeDashoffset = 138.2 * (1 - al); $('nisan').firstElementChild.style.opacity = P.durum == 'ten' ? 0 : 1; h.style.stroke = al > .75 ? '#ff3b30' : '#ffb03a'; $('laf').textContent = yakinlar.find(e => e.insan.laf)?.insan.laf.t ?? '';
+  const ev = evler.find(e => e.hazir && e.ice(P.p)), al = Math.max(0, ...yakinlar.map(e => e.insan.vurus ? 1 : kis(e.insan.alarm, 0, 1))), h = $('alr'); h.style.strokeDashoffset = 138.2 * (1 - al); $('nisan').firstElementChild.style.opacity = P.durum == 'ten' ? 0 : 1; h.style.stroke = al > .75 ? '#ff3b30' : '#ffb03a'; $('laf').textContent = yakinlar.find(e => e.insan.laf)?.insan.laf.t ?? '';
   const k = $('kac'); if (uyariK > .12 && !kacOn) { kacOn = true; D.ip.kac = (D.ip.kac ?? 0) + 1; } if (uyariK <= .01) kacOn = false; k.style.opacity = mod == 'oyun' && uyariK > .12 && D.ip.kac <= 5 ? 1 : 0; k.style.scale = .9 + uyariK * .25; const kt = {terlik: 'TERLİK', sprey: 'İLAÇ', raket: 'RAKET', kus: 'KUŞ', ag: 'ÇIRPIN'}[uyariTip] ?? 'KAÇ'; if (k.textContent != kt) k.textContent = kt; if (DOK) { const b = P.durum == 'uc' ? 'Kon' : 'Em'; if ($('bKon').textContent != b) $('bKon').textContent = b; }
   // en fazla iki nokta: yuva (kan varsa) ve sıradaki ev
   ISY = []; const kanli = P.karin > MIDE() * .5, dolu = P.karin >= MIDE() * .95; ISR[0].style.visibility = kanli || G.safak && !TY() ? '' : 'hidden'; isaret(ISR[0], yuvaPos(), 'Yuva', '#3d8fe0');

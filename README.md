@@ -24,7 +24,7 @@ Her modun kaydı ayrıdır ve tarayıcıda durur, iki eski yedeği de tutulur. A
 
 ## Fark edilme
 
-İnsan önce kulak kabartır, sonra eliyle vurur, sonra kalkıp arar ve komşuyu uyarır. Saklanırsan pes eder.
+Sesin ancak 1 metreden yakında duyulur. İnsan önce kulak kabartır, gösterge dolunca eliyle vurur. Kurtulup yine rahatsız edersen kalkıp arar ve komşuyu uyarır. Saklanırsan pes eder.
 
 ## Modifiye
 
