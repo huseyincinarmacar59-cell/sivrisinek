@@ -1,10 +1,10 @@
 // İnsanlar: hazır taranmış model + hazır animasyon, üstüne kodla kol hareketi (tokat, raket, terlik, sprey)
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {model, doku} from './dunya.js?v=14';
-import {yama} from './efekt.js?v=14';
-import {ses} from './ses.js?v=14';
-import {kisiOf} from './hikaye.js?v=14';
+import {model, doku} from './dunya.js?v=15';
+import {yama} from './efekt.js?v=15';
+import {ses} from './ses.js?v=15';
+import {kisiOf} from './hikaye.js?v=15';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), sec = l => l[Math.floor(Math.random() * l.length)];
 const LAF = {
   tokat: ['Gel buraya gel!', 'Yine mi sen ya!', 'Bu sefer aldım seni.', 'Kaşındırdın be!'], iska: ['Hay ben senin...', 'Kendime vurdum ya!', 'Nereye gitti bu?', 'Uff, acıdı.'], av: ['Kalktım, bittin sen!', 'Raketi getirin!', 'Bu gece ya sen ya ben.'], sprey: ['Al sana ilaç!', 'Bunun kokusu üç gün çıkmaz.'], terlik: ['Terlik geliyor!', 'Anadan kalma yöntem!'], don: ['Gitti galiba...', 'Neyse, yarın bakarız.'], duy: ['Vız mı geldi bir yerden?', 'Dur, bir ses var.', 'Sinek mi o?', 'Yok artık, bu mevsimde mi?'], kov: ['Hoşt, git!', 'Git başımdan ya!', 'Kış kış!', 'Uzak dur be!'], ara: ['Nereye saklandın sen?', 'Çık ortaya çık.', 'Bir yere kondu, duydum.', 'Şu dolabın arkası mı?'], uyku: ['Mmh... git...', 'Beş dakika daha...'], cagir: ['Komşu! Sinek sende mi?', 'Pencereleri kapatın, sinek var!'], koku: ['Kim yaptı onu?', 'Pencereyi açın!', 'Ben değildim!'], dans: ['Bu parça kopar!', 'Hadi hoppa!', 'Ellerini kaldır!'], biyik: ['Şu bıyıklı da kim?', 'Buyur abi, birine mi baktın?'], oldu: ['Oh be!', 'Aldım! Gördün mü?', 'Şimdi uyunur işte.']
@@ -120,9 +120,9 @@ export class Insan {
   /* Açık dünyada fark etme. Önce kulak kabartır, sonra eliyle kovalar, en son peşine düşer. o.gor: ne kadar görünüyorsun, o.gur: ne kadar ses çıkarıyorsun, o.aci: ısırığın acısı */
   farkA(dt, o, olay, ud, bende, uyanik) {
     const g = uyanik ? o.gor : 0, kl = T.MathUtils.clamp; this.gordu = g > .06; const kiz = (this.sadeceEl ? 1 : 1.15) * Math.min(2.6, 1 + (this.seviye - 1) * .12) * (1 - o.suru * .025), uy = uyanik ? 1 : o.uyku; let art = 0;
-    // saniyede dolan pay (kolay ev, ön kol): yanında uçmak 1/20, hızlı uçmak 1/10, damardan emmek 1/10, ıskalamak 1/9. Sesi 1 metreden yakında duyulur, uzaktan görmez
+    // saniyede dolan pay (kolay ev, ön kol): yanında uçmak 1/20, hızlı uçmak 1/10, damardan emmek 1/10, ıskalamak 1/4,5. Sesi 1 metreden yakında duyulur, uzaktan görmez
     if (o.icerde && !bende && o.ucuyor) art += (.004 + o.v * .0385) * kl((1.1 - ud) / .6, 0, 1) * (1 - o.sessiz * .14) * o.parca * uy;
-    if (bende) art += (o.emiyor ? (o.damar ? .118 : .125) * o.risk * o.agri : .01) * (1 - o.sessiz * .1) * uy;
+    if (bende) art += (o.emiyor ? (o.damar ? .118 : .25) * o.risk * o.agri : .01) * (1 - o.sessiz * .1) * uy;
     this.alarm += art * kiz * dt + (o.batis && bende ? .04 : 0); if (!bende && art < .005) this.alarm -= dt * .27; this.alarm = kl(this.alarm, 0, 1.2); if (this.durum != 'ev') return;
     this.kad ??= 0; if (this.alarm < .1) this.kad = 0; else if (this.alarm > .24 && this.kad < 1) { this.kad = 1; if (o.biyik && uyanik && g > .02) this.soyle('biyik'); else if (Math.random() < .7) this.soyle(uyanik ? 'duy' : 'uyku'); if (this.anim == 'sit') { this.oyna('look', .5); this.lk = 5; } }
     else if (this.alarm > .58 && this.kad < 2 && !this.vurus) { this.kad = 2; if (uyanik) this.soyle('kov'); }
