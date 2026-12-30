@@ -1,10 +1,10 @@
 // İnsanlar: hazır taranmış model + hazır animasyon, üstüne kodla kol hareketi (tokat, raket, terlik, sprey)
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {model, doku} from './dunya.js?v=13';
-import {yama} from './efekt.js?v=13';
-import {ses} from './ses.js?v=13';
-import {kisiOf} from './hikaye.js?v=13';
+import {model, doku} from './dunya.js?v=14';
+import {yama} from './efekt.js?v=14';
+import {ses} from './ses.js?v=14';
+import {kisiOf} from './hikaye.js?v=14';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), sec = l => l[Math.floor(Math.random() * l.length)];
 const LAF = {
   tokat: ['Gel buraya gel!', 'Yine mi sen ya!', 'Bu sefer aldım seni.', 'Kaşındırdın be!'], iska: ['Hay ben senin...', 'Kendime vurdum ya!', 'Nereye gitti bu?', 'Uff, acıdı.'], av: ['Kalktım, bittin sen!', 'Raketi getirin!', 'Bu gece ya sen ya ben.'], sprey: ['Al sana ilaç!', 'Bunun kokusu üç gün çıkmaz.'], terlik: ['Terlik geliyor!', 'Anadan kalma yöntem!'], don: ['Gitti galiba...', 'Neyse, yarın bakarız.'], duy: ['Vız mı geldi bir yerden?', 'Dur, bir ses var.', 'Sinek mi o?', 'Yok artık, bu mevsimde mi?'], kov: ['Hoşt, git!', 'Git başımdan ya!', 'Kış kış!', 'Uzak dur be!'], ara: ['Nereye saklandın sen?', 'Çık ortaya çık.', 'Bir yere kondu, duydum.', 'Şu dolabın arkası mı?'], uyku: ['Mmh... git...', 'Beş dakika daha...'], cagir: ['Komşu! Sinek sende mi?', 'Pencereleri kapatın, sinek var!'], koku: ['Kim yaptı onu?', 'Pencereyi açın!', 'Ben değildim!'], dans: ['Bu parça kopar!', 'Hadi hoppa!', 'Ellerini kaldır!'], biyik: ['Şu bıyıklı da kim?', 'Buyur abi, birine mi baktın?'], oldu: ['Oh be!', 'Aldım! Gördün mü?', 'Şimdi uyunur işte.']

@@ -58,7 +58,7 @@ Kurulum yok. Klasörde `python -m http.server` çalıştır, tarayıcıda `http:
 - `js/efekt.js` yansıma, bloom, renk ayarı, deri ve damar çizimi
 - `js/ses.js` sesler
 - `js/hikaye.js` bölümler, mahalleli, görevler, gazete metinleri
-- `js/oyala.js` yüklenirken oynanan küçük sinek
+- `js/yukle.js` yükleme ekranı
 - `assets/h/` telefon için hafif modeller
 
 ## Kullanılan hazır içerik

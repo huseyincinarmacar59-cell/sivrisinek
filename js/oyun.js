@@ -1,15 +1,15 @@
 // Oyun döngüsü: uçuş, konma, kan emme, tehlikeler, yuva, kontroller
 import * as T from 'three';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
-import {Boru, damarU, damarUzak} from './efekt.js?v=13';
-import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu, SIRA2} from './dunya.js?v=13';
-import {insanKur, BOLGE} from './insan.js?v=13';
-import * as kayit from './kayit.js?v=13';
-import * as Y from './tycoon.js?v=13';
-import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=13';
-import * as Mo from './modifiye.js?v=13';
-import {ses} from './ses.js?v=13';
-import {kisiOf, defterK, BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=13';
+import {Boru, damarU, damarUzak} from './efekt.js?v=14';
+import {Ev, sokakKur, gokKur, model, rasgele, Q, nefes, malzeme, isikHavuzu, SIRA2} from './dunya.js?v=14';
+import {insanKur, BOLGE} from './insan.js?v=14';
+import * as kayit from './kayit.js?v=14';
+import * as Y from './tycoon.js?v=14';
+import {Gunduz, GUNES, AY, golgede} from './gunduz.js?v=14';
+import * as Mo from './modifiye.js?v=14';
+import {ses} from './ses.js?v=14';
+import {kisiOf, defterK, BOLUM, SON_GAZETE, KISI, TV, GOREV, gorevSec, manset, mansetGun} from './hikaye.js?v=14';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), kis = T.MathUtils.clamp;
 const DOK = matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0;
 
@@ -277,7 +277,7 @@ const geceBasla = () => { Object.assign(G, {t: 0, kan: 0, olum: 0, kacti: 0, kis
 const ucusa = () => { $('hud').hidden = false; dogur(); govde.visible = true; mod = 'oyun'; P.karin = 0; al(); };
 /* Bölüm kapağı için sokağın fotoğrafı */
 function sokakFoto() { const p = cam.position.clone(), q = cam.quaternion.clone(), g = govde.visible, m = menuS?.visible, z = U.poz.value; govde.visible = false; if (menuS) menuS.visible = false; U.poz.value = G.gun ? .9 : 7; U.karart.value = U.tehlike.value = U.zehir.value = 0; cam.position.set(-9 + D.mahalle * 4, 2.1, 13.4); cam.lookAt(6, 1.5, 0); cam.updateMatrixWorld(); boru.ciz(0); fotoCek(); cam.position.copy(p); cam.quaternion.copy(q); govde.visible = g; if (menuS) menuS.visible = m; U.poz.value = z; }
-async function mahalleYukle() { $('yuva').hidden = true; $('hud').hidden = true; oyala.basla(); mod = 'menu'; mahalleKur(); const iz = setInterval(() => oyala.oran(evler.filter(e => e.hazir).length / 3 * .8 + .15), 120); hazirla(); await ucHazir(); clearInterval(iz); sokakFoto(); await oyala.bitir(); }
+async function mahalleYukle() { $('yuva').hidden = true; $('hud').hidden = true; yukle.basla(); mod = 'menu'; mahalleKur(); const iz = setInterval(() => yukle.oran(evler.filter(e => e.hazir).length / 3 * .8 + .15), 120); hazirla(); await ucHazir(); clearInterval(iz); sokakFoto(); await yukle.bitir(); }
 async function bolumeGit(sonsuz) { D.gece++; D.gorev = gorevSec(D.mahalle, D.gece); kaydet(); await mahalleYukle(); geceBasla(); gunAyar(D.zaman >= GECE); if (sonsuz) { ucusa(); soyle(`Sonsuz mahalle ${D.sonsuz}`, 3); } else bolumAc(); }
 async function bolumGec() { const son = D.mahalle >= 3; D.banka -= BOLUM[D.mahalle].kan; D.tamam = 0; if (son) { D.bitti = true; kaydet(); sokakFoto(); return gazeteAc(SON_GAZETE, 'Son baskı', 'Avlanmaya devam', ucusa); }
   D.mahalle++; return bolumeGit(); }
@@ -451,11 +451,11 @@ let onceT = 0, cizildi = ''; function dongu(ms) {
   if (D.kalite != 'yuksek' && mod == 'oyun' && ham < .25 && zaman.value > 6) { fpsT += ham; fpsN++; if (fpsT > 3) { const f = fpsN / fpsT; fpsT = fpsN = 0; dusukS = f < 42 ? dusukS + 1 : 0; if (dusukS >= 2 && olc > .55) { olc -= .15; dusukS = -1; boyut(); } } }
 }
 
-/* Açılış: oyala.js sineği yükleme oranıyla doyurur, bitince menü gelir */
+/* Açılış: düz yükleme ekranı, bitince menü gelir */
 (async () => {
-  const l = ['sinek', 'agac', 'bitki', 'suru', 'insan' + KISI[D.mahalle].salon.model, 'kanepe']; let n = 0; const ad = () => oyala.oran((n + Math.min(3, evler.filter(e => e.hazir).length) * 3) / (l.length + 10)); mahalleKur(); await Promise.all(l.map(a => model(a).then(() => { n++; ad(); }))); await menuKur(); await suruKur();
+  const l = ['sinek', 'agac', 'bitki', 'suru', 'insan' + KISI[D.mahalle].salon.model, 'kanepe']; let n = 0; const ad = () => yukle.oran((n + Math.min(3, evler.filter(e => e.hazir).length) * 3) / (l.length + 10)); mahalleKur(); await Promise.all(l.map(a => model(a).then(() => { n++; ad(); }))); await menuKur(); await suruKur();
   const y = yuvaPos(); P.p.copy(y); mod = 'menu'; await envHazir; try { menuKam(0); await r.compileAsync(sahne, cam); } catch {} n++; ad();
   if (!window.__test) { requestAnimationFrame(dongu); const iz = setInterval(ad, 120); hazirla(); await ucHazir(); clearInterval(iz); } else hazirla();
-  kartYaz(); for (const k of ['kHikaye', 'kTycoon']) $(k).disabled = false; $('menu').hidden = false; await oyala.bitir(); $(TY() ? 'kTycoon' : 'kHikaye').focus({preventScroll: true}); window.__hazir = 1;
-})().catch(e => { console.error(e); oyala.son?.(); $('menu').hidden = false; $('kartlar').hidden = true; $('basla').hidden = false; $('basla').onclick = () => location.reload(); $('tus').textContent = 'Oyun açılamadı. Bağlantını kontrol et.'; });
+  kartYaz(); for (const k of ['kHikaye', 'kTycoon']) $(k).disabled = false; $('menu').hidden = false; await yukle.bitir(); $(TY() ? 'kTycoon' : 'kHikaye').focus({preventScroll: true}); window.__hazir = 1;
+})().catch(e => { console.error(e); yukle.son?.(); $('menu').hidden = false; $('kartlar').hidden = true; $('basla').hidden = false; $('basla').onclick = () => location.reload(); $('tus').textContent = 'Oyun açılamadı. Bağlantını kontrol et.'; });
 Object.assign(window, {OYUN: {MOD: () => MOD, Y, kayit, modAc, menuye, kaydet, sokagaGit, G, gd, gunAyar, cirpin, zamanAk, isikAyar, yerBak, atolyeAc, atolyeKare, atYaz, ozel, gosteri, Mo, tk, gorunme, hedefBul, oldur, kare1: () => kare++, evUzak, ozT: v => ozelT = v, sek: v => { atS = v; atYaz(true); }, don: v => atDon = v, ozYaz, takYaz, gunO: () => gunO, U, yakinlar: () => yakinlar, olay, bolumGec, yuvaAc, yuvaYaz, sekme: v => { sekme = v; yuvaYaz(); }, P, D2, damarU, damarUzak, D: () => D, T, evler: () => evler, cam, r, guncelle, ciz, hud, kon, uc, dogur, tus, em: v => emBas = v, mod: v => v ? (mod = v) : mod, sokak: () => sokak, menuS: () => menuS, govde}});
